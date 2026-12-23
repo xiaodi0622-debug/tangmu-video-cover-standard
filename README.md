@@ -1,22 +1,26 @@
-# 唐总（唐沐 / 影智 XBOT）口播视频与封面制作标准（v5.0 / v4.0）
+# 唐总（唐沐 / 影智 XBOT）视频与封面统一制作标准 Skill（v6.0）
 
-本仓库托管了唐总竖屏口播短视频剪辑版式（**v5.0 Keynote 原生多元体系**）与双比例封面规范（**v4.0 版式统一 × 构图灵动 × 实拍抽帧重绘**）的完整 AI 迁移包与可视化规范地图。
+本仓库托管 **`tangmu-video-cover-standard` v6.0** 完整 Agent Skill，基于唐总全部 3 份官方 Keynote 母本（`产品分享1201.key` 86 页、`影智科技2026-12.key` 63 页、`洛可可大会内容1207.key` 36 页，共 185 页）提炼，**一套组件库同时通配 Mode A（9:16 竖屏口播全 30 套）与 Mode B（16:9 演讲中窗 25 套卡片）**，并包含 Cover System v4.0（9:16 首帧 + 3:4 平台封面）完整规范。
 
-## 给其他 AI 的一键直读入口
+## 核心文件导览
 
-- **单文件 AI 完整迁移规范（推荐直接喂给任意 AI）**：[tangmu_ai_migration_all_in_one.md](./tangmu_ai_migration_all_in_one.md)
-- **标准 Skill 入口**：[SKILL.md](./SKILL.md)
-- **视频版式与音频设计规范 v5.0**：[video_design_tokens.md](./video_design_tokens.md)
-- **双比例封面制作标准 v4.0**：[cover_production_standard.md](./cover_production_standard.md)
+| 文件 | 用途 |
+| :--- | :--- |
+| [`tangmu_ai_migration_all_in_one.md`](./tangmu_ai_migration_all_in_one.md) | **推荐发给其他 AI 的单文件一键迁移包**（整合全部 v6.0 规范与 SOP） |
+| [`SKILL.md`](./SKILL.md) | 标准 Agent Skill 主入口（可直接安装至 Claude Code / Cursor / Antigravity / OpenClaw 等） |
+| [`references/video_design_tokens.md`](./references/video_design_tokens.md) | v6.0 设计令牌、五轨暗黑配色、字重反差、双画幅架构与 30 套版式表 |
+| [`references/keynote_card_catalog_v6.md`](./references/keynote_card_catalog_v6.md) | 185 页 Keynote 溯源、口播语义选型表与防重样编排公式 |
+| [`references/cover_production_standard.md`](./references/cover_production_standard.md) | v4.0 双比例封面规范（9:16 首帧 + 3:4 上传零像素差） |
+| [`scripts/keynote_cards_v6_library.swift`](./scripts/keynote_cards_v6_library.swift) | **100% 纯代码 CoreGraphics 引擎**（Mode A 全 30 套竖屏 + Mode B 25 套卡片 + 15 套细线向量图标） |
+| [`scripts/renderer_v5_reference.swift`](./scripts/renderer_v5_reference.swift) | 9:16 多幕口播时间轴完整渲染范例 |
+| [`scripts/build_final_covers.py`](./scripts/build_final_covers.py) | 光学居中特粗大字与 9:16 / 3:4 双版封面导出脚本 |
 
-## 可视化交互规范地图（通过 GitHub Pages 直接打开）
+---
 
-- **在线导航首页**：`index.html`
-- **视频剪辑视觉规范地图 v5.0（16 套 Keynote 原生暗黑版式图谱）**：`tang_video_layout_map_v5.html`
-- **封面双版规范地图 v4.0（9:16 + 3:4 像素对齐安全区 + 实拍抽帧重绘流程）**：`tang_cover_layout_map_v4.html`
+## Mode A · 9:16 竖屏口播全 30 套实屏总览（L01–L30）
 
-## 参考工程脚本
+![Mode A 9:16 全 30 套版式总览](./references/keynote_v6_modeA_9x16_preview.jpg)
 
-- `renderer_v5_reference.swift` — Swift CoreGraphics 多线程并行渲染器（Keynote v5.0 16 套版式）
-- `build_final_covers.py` — 双比例封面合成与像素级零差异断言脚本
-- `person_matte.swift` — Apple Vision 高精度人像抠像蒙版
+## Mode B · 16:9 演讲中窗 / 横屏 25 套纯代码卡片总览
+
+![Mode B 16:9 25 套纯代码卡片总览](./references/keynote_v6_catalog_preview.jpg)
