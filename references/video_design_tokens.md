@@ -1,10 +1,11 @@
-# 唐总口播视频版式与音频设计规范（DesignTokens v6.0 · Keynote 全系 30 版式双画幅体系）
+# 唐总口播视频版式与音频设计规范（DesignTokens v6.1 · Keynote 全系 30 版式 × 逐帧动效双画幅体系）
 
-本规范融合「小Lin说」高频视觉锚点剪辑节奏与 **唐总全部 3 份官方 Keynote 母本（`产品分享1201.key` 86 页、`影智科技2026-12.key` 63 页、`洛可可大会内容1207.key` 36 页）** 暗黑极简视觉语言，核心原则是 **「统一暗黑极光基因 × 五大家族 30 套版式不重样 × 100% 纯代码向量与真实实拍 × 零遮挡精准构图」**。
+本规范融合「小Lin说」高频视觉锚点剪辑节奏与 **唐总全部 3 份官方 Keynote 母本（`产品分享1201.key` 86 页、`影智科技2026-12.key` 63 页、`洛可可大会内容1207.key` 36 页）** 暗黑极简视觉语言，核心原则是 **「统一暗黑极光基因 × 五大家族 30 套版式不重样 × 30fps 组件级逐帧动效（严禁死图淡入）× 100% 纯代码向量与真实实拍」**。
 
 > 完整 30 套卡片解剖、Keynote 原页溯源与防重样编排公式，详见：[keynote_card_catalog_v6.md](./keynote_card_catalog_v6.md)。  
+> **组件级逐帧动效与口播呼吸幕铁律（必读）**：[motion_choreography_v6.md](./motion_choreography_v6.md)。  
 > 双画幅可视化总览图：[keynote_v6_modeA_9x16_preview.jpg](./keynote_v6_modeA_9x16_preview.jpg)（Mode A · 9:16 竖屏口播全 30 套 `L01–L30` 总览）｜[keynote_v6_catalog_preview.jpg](./keynote_v6_catalog_preview.jpg)（Mode B · 16:9 卡片 25 套全览）。  
-> 即插即用 Swift CoreGraphics 组件库（含 Mode A 30 套竖屏引擎 + Mode B 25 套卡片）：[scripts/keynote_cards_v6_library.swift](../scripts/keynote_cards_v6_library.swift)。
+> 即插即用 Swift CoreGraphics 组件库（含 Mode A 30 套动态竖屏引擎 + Mode B 25 套卡片）：[scripts/keynote_cards_v6_library.swift](../scripts/keynote_cards_v6_library.swift)。
 
 ---
 
@@ -100,7 +101,7 @@
 
 ## 3. 构图避让、取景校准与 Swift CoreGraphics 防 Bug 工程规范
 
-1. **100% 纯代码卡片渲染，禁用 AI 廉价特效**：严禁调用 AI 图像模型生成带文字的信息卡片或霓虹波纹/肥皂泡底图；所有信息图、图表、向量图标均由 `keynote_cards_v6_library.swift` 纯代码高精度矢量绘制，并搭配真实影智产品/现场摄影。
+1. **100% 纯代码逐帧动态渲染，严禁静态 PNG 淡入与 AI 廉价特效**：严禁把整幕事先存成死 PNG 再做全局淡入；也严禁调用 AI 图像模型生成带文字的信息卡片或霓虹波纹/肥皂泡底图。所有卡片必须由 `keynote_cards_v6_library.swift` 按 30fps 逐帧驱动错峰入场/高亮/生长/Ken Burns（详见 [motion_choreography_v6.md](./motion_choreography_v6.md)）。
 2. **浮标避让主体原则**：在 `L05` 双屏或 `L02` 实拍卡上叠加圆形放大镜/数据标时，必须先看 B-roll 联系表确认核心主体坐标，将圆形标控制在 `200–220px` 并放置在无主体的留白区，严禁压脸或压机器人本体。
 3. **人物横卡 `focusY` 实看校准**：在 `L07` 等横向视频卡中展示唐总或研发团队镜头时，须抽出关键帧目检 `focusY`——标准取景为**人物发际/头顶与左上角 `liveBadge` 小胶囊大致齐平**，既完整保留面部表情又充分露出桌面前景机械臂/设备。
 4. **B-roll 稳定帧段筛选 & 品牌纯净度**：使用手持实拍素材前先生成 1fps 联系表，裁掉快速甩镜/虚焦片段；讲述影智 XBOT 自研进展时，**严禁从通用素材库中误选友商人形机器人镜头**。

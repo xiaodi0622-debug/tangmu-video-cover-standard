@@ -127,6 +127,22 @@ public func knClamp01(_ x: Double) -> Double { min(max(x, 0.0), 1.0) }
 public func knClamp01(_ x: CGFloat) -> CGFloat { min(max(x, 0.0), 1.0) }
 public func knEaseOut(_ x: Double) -> CGFloat { let t = knClamp01(x); return CGFloat(1.0 - pow(1.0 - t, 3.0)) }
 public func knEaseStage(_ x: Double) -> CGFloat { let t = knClamp01(x); return CGFloat(1.0 - pow(1.0 - t, 4.0)) }
+public func knEaseBackOut(_ x: Double) -> CGFloat {
+    let t = knClamp01(x); let c1 = 1.70158; let c3 = c1 + 1.0
+    return CGFloat(1.0 + c3 * pow(t - 1.0, 3.0) + c1 * pow(t - 1.0, 2.0))
+}
+/// Staggered component reveal progress [0...1] for local scene time `lt` (seconds)
+public func knStagger(_ lt: Double, delay: Double, dur: Double = 0.34) -> CGFloat {
+    knEaseStage((lt - delay) / max(0.05, dur))
+}
+/// Smooth breathing pulse [0...1] for anchor dots / active borders
+public func knPulse(_ lt: Double, period: Double = 1.8) -> CGFloat {
+    CGFloat(0.5 - 0.5 * cos(lt * 2.0 * .pi / max(0.2, period)))
+}
+/// Continuous subtle Ken Burns zoom (never frozen still photo!)
+public func knKenBurns(_ lt: Double, dur: Double = 6.0, from: CGFloat = 1.02, to: CGFloat = 1.09) -> CGFloat {
+    knLerp(from, to, CGFloat(knClamp01(lt / max(0.5, dur))))
+}
 public func knLerp(_ a: CGFloat, _ b: CGFloat, _ t: CGFloat) -> CGFloat { a + (b - a) * t }
 
 public func knRect(_ x: CGFloat, _ y: CGFloat, _ w: CGFloat, _ h: CGFloat) -> CGRect {
@@ -295,7 +311,7 @@ public func knCenteredInBox(_ ctx: CGContext, _ spans: [KNSpan], box: CGRect, x:
 }
 
 @discardableResult
-public func knAurora(_ ctx: CGContext, _ spans: [KNSpan], x: CGFloat, y: CGFloat, align: KNAlign = .left) -> CGSize {
+public func knAurora(_ ctx: CGContext, _ spans: [KNSpan], x: CGFloat, y: CGFloat, align: KNAlign = .left, reveal: CGFloat = 1.0) -> CGSize {
     let whiteLine = CTLineCreateWithAttributedString(knMakeAttr(spans.map {
         KNSpan($0.text, font: $0.font, size: $0.size, color: KNTheme.white, track: $0.track)
     }))
@@ -312,7 +328,12 @@ public func knAurora(_ ctx: CGContext, _ spans: [KNSpan], x: CGFloat, y: CGFloat
     var dx = x
     if align == .center { dx = x - w * 0.5 } else if align == .right { dx = x - w }
     let tr = CGRect(x: dx - pad, y: KN_H - y - h - pad, width: CGFloat(mw), height: CGFloat(mh))
-    ctx.saveGState(); ctx.clip(to: tr, mask: maskImg)
+    ctx.saveGState()
+    if reveal < 0.999 {
+        let clipW = tr.width * knClamp01(reveal)
+        ctx.clip(to: CGRect(x: tr.minX, y: tr.minY, width: clipW, height: tr.height))
+    }
+    ctx.clip(to: tr, mask: maskImg)
     ctx.drawLinearGradient(KNTheme.gradAurora, start: CGPoint(x: dx, y: tr.midY), end: CGPoint(x: dx + w, y: tr.midY),
                            options: [.drawsBeforeStartLocation, .drawsAfterEndLocation])
     ctx.restoreGState()
@@ -1378,17 +1399,17 @@ public struct KNEcoNode {
     }
 }
 public func drawL28_HubSpokeEcosystem(_ ctx: CGContext, centerBrand: String, centerSub1: String, centerSub2: String,
-                                      nodes: [KNEcoNode], p: CGFloat = 1.0) {
+                                      nodes: [KNEcoNode], p: CGFloat = 1.0, dashPhase: CGFloat = 0.0, activeNodeIdx: Int = -1) {
     beginKNStage(ctx, subtleGlow: false)
     let cx: CGFloat = 540, cy: CGFloat = 304
     knUnifiedAlpha(ctx, alpha: p) {
-        // 1. Concentric dashed orbits + radial spokes first
+        // 1. Concentric dashed orbits (continuously animated via dashPhase!) + radial spokes
         ctx.saveGState()
-        ctx.setStrokeColor(knRGBA(255,255,255,0.24)); ctx.setLineWidth(1.2); ctx.setLineDash(phase: 0, lengths: [3, 4])
+        ctx.setStrokeColor(knRGBA(255,255,255,0.24)); ctx.setLineWidth(1.2); ctx.setLineDash(phase: dashPhase, lengths: [3, 4])
         for r in [110.0, 224.0, 352.0] as [CGFloat] {
             ctx.strokeEllipse(in: knRect(cx - r, cy - r, r * 2, r * 2))
         }
-        ctx.setStrokeColor(knRGBA(255,255,255,0.42)); ctx.setLineWidth(1.1); ctx.setLineDash(phase: 0, lengths: [2, 3])
+        ctx.setStrokeColor(knRGBA(255,255,255,0.42)); ctx.setLineWidth(1.1); ctx.setLineDash(phase: -dashPhase * 0.5, lengths: [2, 3])
         for nd in nodes {
             let rad = nd.angleDeg * .pi / 180.0
             let nx = cx + cos(rad) * nd.orbitR
@@ -1402,22 +1423,27 @@ public func drawL28_HubSpokeEcosystem(_ ctx: CGContext, centerBrand: String, cen
         let hRect = knRect(cx - hubR, cy - hubR, hubR * 2, hubR * 2)
         ctx.setFillColor(KNTheme.black); ctx.fillEllipse(in: hRect)
         ctx.saveGState()
-        ctx.setStrokeColor(knRGBA(255,255,255,0.52)); ctx.setLineWidth(1.4); ctx.setLineDash(phase: 0, lengths: [3, 3])
+        ctx.setStrokeColor(knRGBA(255,255,255,0.52)); ctx.setLineWidth(1.4); ctx.setLineDash(phase: dashPhase, lengths: [3, 3])
         ctx.strokeEllipse(in: hRect); ctx.restoreGState()
         knText(ctx, [KNSpan(centerBrand, font: "HelveticaNeue-Bold", size: 50, color: KNTheme.coral, track: 1.5)], x: cx, y: cy - 56, align: .center)
         knAurora(ctx, [KNSpan(centerSub1, font: "PingFangSC-Semibold", size: 23)], x: cx, y: cy + 8, align: .center)
         knText(ctx, [KNSpan(centerSub2, font: "PingFangSC-Ultralight", size: 17, color: KNTheme.silver)], x: cx, y: cy + 42, align: .center)
 
-        // 3. Outer circular photo nodes & labels on top (ZERO clipping by center hub!)
-        for nd in nodes {
+        // 3. Outer circular photo nodes & labels on top (optional speech-synced activeNodeIdx glow!)
+        for (idx, nd) in nodes.enumerated() {
+            let isAct = (activeNodeIdx == idx)
             let rad = nd.angleDeg * .pi / 180.0
             let nx = cx + cos(rad) * nd.orbitR
             let ny = cy - sin(rad) * (nd.orbitR * 0.62)
-            let nr: CGFloat = 54
+            let nr: CGFloat = isAct ? 58 : 54
             let nRect = knRect(nx - nr, ny - nr, nr * 2, nr * 2).integral
-            knDrawCover(ctx, nd.photo, in: nRect, zoom: 1.08, radius: nr)
+            knDrawCover(ctx, nd.photo, in: nRect, zoom: isAct ? 1.14 : 1.08, radius: nr)
             ctx.saveGState()
-            ctx.setStrokeColor(knRGBA(255,255,255,0.48)); ctx.setLineWidth(1.2); ctx.setLineDash(phase: 0, lengths: [3, 3])
+            if isAct {
+                ctx.setStrokeColor(KNTheme.mint); ctx.setLineWidth(2.6)
+            } else {
+                ctx.setStrokeColor(knRGBA(255,255,255,0.48)); ctx.setLineWidth(1.2); ctx.setLineDash(phase: 0, lengths: [3, 3])
+            }
             ctx.strokeEllipse(in: nRect); ctx.restoreGState()
 
             switch nd.labelPos {
@@ -2211,10 +2237,11 @@ public func drawModeA_L09_ThreeStepChecklist(_ ctx: CGContext, tag: String, pill
 
 public func drawModeA_L17_PinCallout(_ ctx: CGContext, tag: String, hostImg: CGImage,
                                      heroImg: CGImage, title: String, sub: String,
-                                     pins: [(String, String, String, CGColor)], subtitle: String) {
+                                     pins: [(String, String, String, CGColor)], subtitle: String,
+                                     anchorYTop: CGFloat = 780, lt: Double = 9.0) {
     ctx.setFillColor(KNTheme.black); ctx.fill(CGRect(x: 0, y: 0, width: KN_VW, height: KN_VH))
     let hr = knVRect(0, 320, KN_VW, 700)
-    knDrawCover(ctx, heroImg, in: hr, zoom: 1.06, focusY: 0.48)
+    knDrawCover(ctx, heroImg, in: hr, zoom: knKenBurns(lt, dur: 6.5, from: 1.03, to: 1.10), focusY: 0.48)
     let gTop = CGGradient(colorsSpace: knCSRGB, colors: [knRGBA(0,0,0,1.0), knRGBA(0,0,0,0.0)] as CFArray, locations: [0.0, 1.0])!
     let gBot = CGGradient(colorsSpace: knCSRGB, colors: [knRGBA(0,0,0,0.0), knRGBA(0,0,0,1.0)] as CFArray, locations: [0.0, 1.0])!
     ctx.saveGState(); ctx.clip(to: hr)
@@ -2227,17 +2254,25 @@ public func drawModeA_L17_PinCallout(_ ctx: CGContext, tag: String, hostImg: CGI
     knVText(ctx, [KNSpan(sub, font: "PingFangSC-Regular", size: 26, color: KNTheme.silver)], x: 48, yTop: 370)
 
     let xs: [CGFloat] = [190, 540, 890]
+    let pulse = knPulse(lt, period: 1.6)
     for (i, pin) in pins.prefix(3).enumerated() {
+        let pp = knStagger(lt, delay: Double(i) * 0.35, dur: 0.42)
+        if pp <= 0.01 { continue }
         let x = xs[i]
-        ctx.saveGState()
-        ctx.setStrokeColor(knRGBA(255,255,255,0.40)); ctx.setLineWidth(1.6)
-        ctx.move(to: CGPoint(x: x, y: knVY(910))); ctx.addLine(to: CGPoint(x: x, y: knVY(1100))); ctx.strokePath()
-        ctx.setFillColor(knRGBA(57,255,176,0.28)); ctx.fillEllipse(in: knVRect(x - 16, 894, 32, 32))
-        ctx.setFillColor(pin.3); ctx.fillEllipse(in: knVRect(x - 7, 903, 14, 14))
-        ctx.restoreGState()
-        knVText(ctx, [KNSpan(pin.0, font: "HelveticaNeue-LightItalic", size: 56, color: pin.3)], x: x, yTop: 1116, align: .center)
-        knVText(ctx, [KNSpan(pin.1, font: "PingFangSC-Semibold", size: 34, color: KNTheme.white)], x: x, yTop: 1192, align: .center)
-        knVText(ctx, [KNSpan(pin.2, font: "PingFangSC-Regular", size: 24, color: KNTheme.silver)], x: x, yTop: 1244, align: .center)
+        let stemEndY = knLerp(anchorYTop, 1100, pp)
+        knUnifiedAlpha(ctx, alpha: pp) {
+            ctx.saveGState()
+            ctx.setStrokeColor(knRGBA(255,255,255,0.46)); ctx.setLineWidth(1.6)
+            ctx.move(to: CGPoint(x: x, y: knVY(anchorYTop))); ctx.addLine(to: CGPoint(x: x, y: knVY(stemEndY))); ctx.strokePath()
+            let haloR = 14 + 6 * pulse
+            ctx.setFillColor(knRGBA(57,255,176, 0.18 + 0.16 * pulse))
+            ctx.fillEllipse(in: knVRect(x - haloR, anchorYTop - haloR, haloR * 2, haloR * 2))
+            ctx.setFillColor(pin.3); ctx.fillEllipse(in: knVRect(x - 7, anchorYTop - 7, 14, 14))
+            ctx.restoreGState()
+            knVText(ctx, [KNSpan(pin.0, font: "HelveticaNeue-LightItalic", size: 56, color: pin.3)], x: x, yTop: 1116, align: .center)
+            knVText(ctx, [KNSpan(pin.1, font: "PingFangSC-Semibold", size: 34, color: KNTheme.white)], x: x, yTop: 1192, align: .center)
+            knVText(ctx, [KNSpan(pin.2, font: "PingFangSC-Regular", size: 24, color: KNTheme.silver)], x: x, yTop: 1244, align: .center)
+        }
     }
     drawModeASubtitle(ctx, raw: subtitle, yTop: 1462)
     drawModeABottomIPDock(ctx)
