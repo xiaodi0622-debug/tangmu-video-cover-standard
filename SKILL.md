@@ -1,14 +1,14 @@
 ---
 name: tangmu-video-cover-standard
 description: >-
-  唐沐（唐总 / 影智 XBOT 创始人&CEO）竖屏口播与演讲短视频剪辑版式（v6.2 Keynote 全系 30 版式双画幅纯代码引擎 + 组件级逐帧动效/防空黑/B-roll零循环规范）与双比例封面（v4.1 版式统一 × 构图灵动 × 棚拍标准人脸锁定 × 实拍抽帧重绘）统一制作标准。
+  唐沐（唐总 / 影智 XBOT 创始人&CEO）竖屏口播与演讲短视频剪辑版式（v6.3 黄金视觉中心版式 + 超清母版编码 × Keynote 全系 30 版式双画幅纯代码引擎 + 组件级逐帧动效/防空黑/B-roll零循环规范）与双比例封面（v4.1 版式统一 × 构图灵动 × 棚拍标准人脸锁定 × 实拍抽帧重绘）统一制作标准。
   当用户要求剪辑唐总口播/演讲视频、制作同款 Keynote 暗黑动态卡片/无框杂志排版/向量架构图/数据图表/字幕/音效/BGM、设计或生成唐总视频封面（9:16 首帧 + 3:4 平台上传），
   或将新原片套用唐总标准视觉体系成片时激活本 Skill。
 ---
 
-# 唐总（唐沐 / 影智 XBOT）口播视频与封面统一制作标准（v6.2）
+# 唐总（唐沐 / 影智 XBOT）口播视频与封面统一制作标准（v6.3）
 
-本 Skill 固化了基于唐总 **全部 3 份官方 Keynote 母本（共 185 页）** 与多轮实片打磨定稿的 **唐总短视频剪辑与动态卡片版式体系（v6.2 Keynote 全系 30 版式 · 9:16 竖屏 & 16:9 演讲中窗双画幅通配 × 组件级逐帧动效/骨架预亮防空黑/B-roll零循环去重铁律）** 与 **双比例科技封面规范（Cover System v4.1）**，确保每一期视频既保持顶级大 V 频道统一辨识度，又具备丰富多元、丝滑动效与零穿帮的顶级观感。
+本 Skill 固化了基于唐总 **全部 3 份官方 Keynote 母本（共 185 页）** 与多轮实片打磨定稿的 **唐总短视频剪辑与动态卡片版式体系（v6.3 黄金视觉中心版式 + 超清母版编码 × Keynote 全系 30 版式 9:16 竖屏 & 16:9 演讲中窗双画幅通配 × 组件级逐帧动效/骨架预亮防空黑/B-roll零循环去重铁律）** 与 **双比例科技封面规范（Cover System v4.1）**，确保每一期视频既保持顶级大 V 频道统一辨识度，又具备黄金构图、超清母版画质、丝滑动效与零穿帮的顶级观感。
 
 ---
 
@@ -34,14 +34,21 @@ description: >-
    - `L17` 硬件引线标注的发光锚点**必须精准扎在硬件本体对应结构上，严禁悬空在下方黑区**；严禁把自带密字的海报截图或含杂乱大字的展会图直接塞入卡片与前景白字打架；
    - 含人物的横向 B-roll 卡片（如研发一线镜头）须抽帧校准 `focusY`，确保人物发际/头顶自然齐平左上角小标签（`liveBadge`）附近，完整露出脸部与设备主体；
    - B-roll 抽帧须剔除快速甩镜模糊帧，确保每幕主视觉锐利稳定；卡片文案恪守**短视频 3 秒一眼读懂原则**（主标 ≤ 14 字、每卡要点 ≤ 3–4 行、每行 ≤ 12 字、正文手机可读字号 ≥ 20px），严禁文本越界或遮挡。
-6. **字幕规范**：主字幕保留重点词局部薄荷绿 `#39FFB0` 高亮；Mode A 纯口播幕 `yTop = 1384`、含下方浮卡/横条 `yTop = 1416–1424`、图文/卡片幕 `yTop = 1462–1496`；Mode B 演讲中窗下方 `yTop = 1322`，严禁与底栏或卡片冲突。
-7. **纯黑幕氛围层次**：非全屏实拍的常规图文卡片幕可叠加 `14%–22%` 低透明度暗底实景/产品纹理并柔和溶黑至 `#000000`；`L18–L24` 无框极简排版幕则保持纯粹黑曜石 `#000000` 以凸显字重反差与留白高级感。
-8. **人物清晰与防重影防闪动**：口播双屏/特写窗口**不得对人脸加暗色蒙版（`scrim: .none`）**；复合卡片淡入必须使用统一透明度图层（`beginTransparencyLayer` / `knUnifiedAlpha`）+ 像素对齐（`rect.integral`）+ 禁用 `ctx.setShadow`，杜绝重影与底角闪动。
-9. **音频三铁律**：
-   - 所有搭配的视频素材（B-roll）必须 **彻底静音（`-an`）**；
-   - 原片人声必须经 **RNNoise 神经降噪（`arnndn=m=sh.rnnn`）** 消除办公室背景人声杂音；
-   - BGM 选用**明快节奏纯音乐**（双幕递进，音量清晰可闻，绝不带人声）；禁用闷响撞击 `pop`（高潮转折最多用 1 次 `bass_drop`），多用丝滑 `swipe`、清晰 `click`、科技感数字脉冲 `tech_data` 与收尾 `whoosh + typewriter`。
-10. **数据口径全片一致 & 官方片尾无缝拼接**：同一业务数据全片严格统一；每期成片末尾必须无缝拼接标准化官方片尾。
+6. **黄金视觉中心构图与字幕规范（v6.3 Option B · `+135px` 全局下移铁律）**：
+   - Mode A（`1080×1920`）所有信息展示元素整体下移至手机黄金视线中心（彻底避开 `Y = 0..210` 平台顶栏/刘海与 `Y ≥ 1665` 底部互动区）：**顶部安全起线 `Y ≥ 240`**、`sectionTag` `Y = 274`、顶栏胶囊 `Y = 338..400`、右上圆窗 PIP `Y = 296..482`、16:9 挂载主卡 `Y = 514..1198` + 底部托底锚块 `Y = 1144..1418`（原生竖屏 `L02/L04/L05/L07/L09` 主内容区同步起于 `Y = 514..524`，`L01` 顶胶囊 `Y = 274..402`）；
+   - 主字幕保留重点词局部薄荷绿 `#39FFB0` 高亮；Mode A 纯口播幕 `yTop = 1412`、含前置浮卡 `yTop = 1456`、图文/卡片幕默认 `yTop = 1488`，底栏 IP 胶囊稳居 `Y = 1620`（`1589..1651`）；Mode B 演讲中窗下方 `yTop = 1322`，严禁与底栏或卡片冲突。
+7. **超清母版编码与无损首帧拼接铁律（v6.3 Clarity Mastering Spec，根治成片发糊）**：
+   - **高码率母版输出（严禁 4–7 Mbps 低码发糊）**：首选软编 **`libx264 -crf 15 -preset slow -profile:v high -level 4.2 -pix_fmt yuv420p -maxrate 20M -bufsize 40M`**（稳态 `12–18 Mbps`）；macOS 硬件加速须使用 **`h264_videotoolbox -b:v 16000k -maxrate 22000k -profile:v high`**；全程强制写入 **`-colorspace bt709 -color_primaries bt709 -color_trc bt709 -movflags +faststart`** 锁死色彩不发灰；
+   - **中间帧零二次压缩损耗**：优先渲染引擎直接管道（`rawvideo` BGRA pipe）喂给 FFmpeg；若写磁盘序列帧必须用 **PNG** 或 **JPEG `quality ≥ 0.98`**（禁用 `q ≤ 0.93`）；
+   - **0.1s 封面首帧必须 `-c copy` 无损拼接**：禁止在加封面首帧时对整条正片做第二次有损重编码！3 帧封面头片须按正片完全一致的编码/帧率/timebase/BT.709/44.1kHz 立体声参数生成后，通过 `ffmpeg -f concat -safe 0 -i list.txt -c copy -movflags +faststart` 零损耗拼接；
+   - **素材清晰度门禁与锐化**：严禁将短边 `< 720px` 的微信压图/模糊截图拉满宽展示；缩放一律使用 `.high` / `lanczos`，偏软实拍素材可叠加克制锐化 `unsharp=3:3:0.35:3:3:0.0`。
+8. **纯黑幕氛围层次**：非全屏实拍的常规图文卡片幕可叠加 `14%–22%` 低透明度暗底实景/产品纹理并柔和溶黑至 `#000000`；`L18–L24` 无框极简排版幕则保持纯粹黑曜石 `#000000` 以凸显字重反差与留白高级感。
+9. **人物清晰与防重影防闪动**：口播双屏/特写窗口**不得对人脸加暗色蒙版（`scrim: .none`）**；复合卡片淡入必须使用统一透明度图层（`beginTransparencyLayer` / `knUnifiedAlpha`）+ 像素对齐（`rect.integral`）+ 禁用 `ctx.setShadow`，杜绝重影与底角闪动。
+10. **音频三铁律**：
+    - 所有搭配的视频素材（B-roll）必须 **彻底静音（`-an`）**；
+    - 原片人声必须经 **RNNoise 神经降噪（`arnndn=m=sh.rnnn`）** 消除办公室背景人声杂音；
+    - BGM 选用**明快节奏纯音乐**（双幕递进，音量清晰可闻，绝不带人声）；禁用闷响撞击 `pop`（高潮转折最多用 1 次 `bass_drop`），多用丝滑 `swipe`、清晰 `click`、科技感数字脉冲 `tech_data` 与收尾 `whoosh + typewriter`。
+11. **数据口径全片一致 & 官方片尾无缝拼接**：同一业务数据全片严格统一；每期成片末尾必须无缝拼接标准化官方片尾。
 
 ### 封面铁律（版式统一 × 构图灵动 × 真实产品抽帧重绘）
 1. **版式骨架固定，排布与设计元素每期按口播焕新**：
@@ -64,9 +71,9 @@ description: >-
 
 | 资产类别 | 绝对路径 |
 | :--- | :--- |
-| **v6.1 纯代码 Keynote 卡片与 Mode A 全 30 套动态引擎** | `/Users/a1/.agents/skills/tangmu-video-cover-standard/scripts/keynote_cards_v6_library.swift` |
-| **v6.1 组件级逐帧动效与呼吸幕铁律（Motion Spec）** | `/Users/a1/.agents/skills/tangmu-video-cover-standard/references/motion_choreography_v6.md` |
-| **v6.0 30 版式深度目录 & 双画幅可视化总览** | `/Users/a1/.agents/skills/tangmu-video-cover-standard/references/keynote_card_catalog_v6.md`、`keynote_v6_modeA_9x16_preview.jpg`（Mode A 全 30 套 `L01–L30` 竖屏总览）、`keynote_v6_catalog_preview.jpg`（Mode B 25 套 16:9 卡片总览） |
+| **v6.3 纯代码 Keynote 卡片与 Mode A 全 30 套动态引擎（Option B 黄金视觉中心）** | `/Users/a1/.agents/skills/tangmu-video-cover-standard/scripts/keynote_cards_v6_library.swift` |
+| **v6.3 组件级逐帧动效、防空黑、零循环与清晰度铁律（Motion Spec）** | `/Users/a1/.agents/skills/tangmu-video-cover-standard/references/motion_choreography_v6.md` |
+| **v6.3 30 版式深度目录 & 双画幅可视化总览** | `/Users/a1/.agents/skills/tangmu-video-cover-standard/references/keynote_card_catalog_v6.md`、`keynote_v6_modeA_9x16_preview.jpg`（Mode A v6.3 方案 B 全 30 套 `L01–L30` 竖屏总览）、`keynote_v6_catalog_preview.jpg`（Mode B 25 套 16:9 卡片总览） |
 | v5.0 9:16 多幕口播渲染器完整范例 | `/Users/a1/.agents/skills/tangmu-video-cover-standard/scripts/renderer_v5_reference.swift` |
 | 唐总 Keynote 视觉设计母本（全部 3 份） | `/Users/a1/Desktop/唐总-Keynote文件/产品分享1201.key`、`影智科技2026-12.key`、`洛可可大会内容1207.key` |
 | 基础模板与音频/标准人脸根目录 | `/Users/a1/.gemini/antigravity/scratch/tangmu_video_template/` |
@@ -91,7 +98,7 @@ description: >-
 
 ### 阶段 2：纯代码卡片预审、视频渲染与混音（详见 [video_design_tokens.md](./references/video_design_tokens.md)）
 1. 复用 `mix_audio.py` 生成 v4.0 混音轨（RNNoise 降噪人声 + 双幕明快纯音乐 BGM + 精修 SFX 矩阵）。
-2. 直接引入 [`scripts/keynote_cards_v6_library.swift`](./scripts/keynote_cards_v6_library.swift)（Mode A 结合 `renderer_v5_reference.swift` 架构与 `mountKeynoteCard` 挂载器，Mode B 直接渲染 16:9 中窗）编写当期分幕与字幕；**先批量导出全幕静态卡片联系表实看质检**（重点核查版式丰富度、无文字碰撞/裁切、浮标零遮挡主体、人物卡片 `focusY` 自然、无甩镜模糊），确认零瑕疵后再全帧渲染 `1080×1920 @ 30fps`，用 FFmpeg（VideoToolbox H.264 `7200k` + AAC `192k`）合成并拼接标准化官方片尾，输出 `*_无首帧版.mp4`。
+2. 直接引入 [`scripts/keynote_cards_v6_library.swift`](./scripts/keynote_cards_v6_library.swift)（Mode A 默认启用 **v6.3 方案 B 黄金视觉中心坐标 `Y = 240..1655`**，Mode B 直接渲染 16:9 中窗）编写当期分幕与字幕；**先批量导出全幕静态卡片联系表实看质检**（重点核查版式丰富度、黄金视觉中心避让、无文字碰撞/裁切、浮标零遮挡主体、人物卡片 `focusY` 自然、无甩镜模糊），确认零瑕疵后再全帧渲染 `1080×1920 @ 30fps`（优先原始 BGRA 管道直出，或 PNG / JPEG `q=0.98`），使用 **v6.3 超清母版参数**（首选 `libx264 -crf 15 -preset slow -profile:v high -level 4.2 -pix_fmt yuv420p -maxrate 20M -bufsize 40M -colorspace bt709 -color_primaries bt709 -color_trc bt709`，或 macOS `h264_videotoolbox -b:v 16000k -maxrate 22000k` + AAC `192k`）合成并拼接标准化官方片尾，输出 `*_无首帧版.mp4`。
 
 ### 阶段 3：双比例封面制作（详见 [cover_production_standard.md](./references/cover_production_standard.md)）
 1. 提炼 **1 句强钩子 2 行短标题**（第 1 行 4–6 字，第 2 行 7–9 字，零小字），确定本期差异化构图（如人物居右+产品居左、双臂环抱黑圆领卫衣）与紧扣口播的 Keynote 色系科技背景元素（告别上期表圈/齿轮与单一放射光束）。
@@ -99,9 +106,9 @@ description: >-
 3. **肤色与比例精修**：运行 `person_matte.swift` + 肤色统一脚本核验脸/颈/臂/手 RGB 比例一致，确认无发际残影、无接缝。
 4. **渲染超粗双行大字并导出双版**：`AlimamaShuHeiTi-Bold` 光学居中 + 极光渐变，同步导出像素级一致的 `*_封面_9x16_视频首帧.png` 与 `*_封面_3x4_平台上传.png`（`Y=240..1680`）。
 
-### 阶段 4：合成可直接发布版成片
-- 将 `*_封面_9x16_视频首帧.png` 作为前 3 帧（`0.1s`）无声前置拼接到终版成片头部，输出 `*_终版_含封面首帧.mp4`（同时保留无首帧原版）。
+### 阶段 4：无损合成可直接发布版成片（严禁二次重编码！）
+- 先将 `*_封面_9x16_视频首帧.png` 编码为与正片 **完全同流参数**（同分辨率/30fps/High@L4.2/yuv420p/BT.709/同 `video_track_timescale`/44.1kHz stereo AAC 192k 静音轨）的 3 帧（`0.1s`）独立头片，再用 **`ffmpeg -f concat -safe 0 -i list.txt -c copy -movflags +faststart`** 零损耗前置拼接到正片头部，输出 `*_终版_含封面首帧.mp4`（同时保留无首帧原版），**严禁把整条正片重新转码一遍导致发糊**。
 
-### 阶段 5：强制交付前质检（必须逐项实看验证）
-1. **视频静态 + 动态 + 去重三联质检**：实看全幕静态卡片联系表、**2–3 个核心卡片幕的 3fps 动态连续抽帧条（Motion QA）** 与 **全片 1fps 抽帧条（Loop & Blank QA）**（含 `0.00s` 首帧与片尾），确认：① 卡片版式跨家族丰富不重样、无框与重卡节奏平衡、每 20–30 秒有口播呼吸幕；② **切幕 `0.0–0.4s` 内骨架即亮（绝无 2–4 秒大片空黑等口播）**，且各子模块按口播错峰点亮/生长、实拍带动态视频或 Ken Burns 缓推，严禁整张静态 PNG 淡入发呆；③ **单幕 B-roll 视频零循环重复播放、相邻幕无机位雷同、跨幕静图无反复贴用同一张照片**；④ 无文字重叠/截断/过小/密字海报干扰、`L05` 双屏比例舒展、浮标零遮挡主体、`L17` 引线锚点精准落在硬件主体上；⑤ 人物 B-roll 卡片 `focusY` 构图自然，结尾切回口播无低头眯眼尴尬帧；⑥ 无甩镜模糊与友商素材；⑦ 无卡片重影/底角闪动、双屏人脸无暗蒙版；⑧ 字幕微上浮且不压底栏与卡片、音频纯净、片尾无缝衔接。
+### 阶段 5：强制交付前质检（必须逐项实看 + `ffprobe` 校验）
+1. **视频静态 + 动态 + 去重 + 清晰度四联质检**：运行 `ffprobe` 核验成片码率与封装，并实看全幕静态卡片联系表、**2–3 个核心卡片幕的 3fps 动态连续抽帧条（Motion QA）** 与 **全片 1fps 抽帧条（Loop & Blank QA）**（含 `0.00s` 首帧与片尾），确认：① **超清母版达标**：`ffprobe` 视频码率 **`≥ 12 Mbps`**（`bt709` 色彩标签完整），`含封面首帧.mp4` 与 `无首帧版.mp4` 码率基本一致（无二次压缩发糊），无低清压图拉大；② **方案 B 黄金安全区达标**：Mode A 所有卡片/胶囊/PIP/字幕稳居 `Y = 240..1655`，顶部彻底避开平台栏 `Y = 210`，底部高于互动区 `Y = 1665`；③ 卡片版式跨家族丰富不重样、无框与重卡节奏平衡、每 20–30 秒有口播呼吸幕；④ **切幕 `0.0–0.4s` 内骨架即亮（绝无 2–4 秒大片空黑等口播）**，且各子模块按口播错峰点亮/生长、实拍带动态视频或 Ken Burns 缓推，严禁整张静态 PNG 淡入发呆；⑤ **单幕 B-roll 视频零循环重复播放、相邻幕无机位雷同、跨幕静图无反复贴用同一张照片**；⑥ 无文字重叠/截断/过小/密字海报干扰、`L05` 双屏比例舒展、浮标零遮挡主体、`L17` 引线锚点精准落在硬件主体上；⑦ 人物 B-roll 卡片 `focusY` 构图自然，结尾切回口播无低头眯眼尴尬帧；⑧ 无甩镜模糊与友商素材、无卡片重影/底角闪动、双屏人脸无暗蒙版、字幕微上浮且不压底栏与卡片、音频纯净、片尾无缝衔接。
 2. **封面放大质检**：实看 9:16 与 3:4 成品图，确认：① **绝对使用归档无眼镜棚拍标准人脸与纯黑无 Logo 圆领黑衣（严禁口播戴眼镜张嘴截帧硬抠）**；② 产品忠实于实拍原机、去除面罩杂乱反光、无凭空杜撰与生硬擦断；③ 背景呈现当期核心地标/场景与 Keynote 色调科技融合、无残字与斜切硬边、无发丝白边与贴纸拼贴感；④ 脸/颈/臂/手肤色统一、头肩比协调；⑤ 顶部双行大字左右对称零裁切、零小字、3:4 与 9:16 中间区逐像素一致。

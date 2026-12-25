@@ -1,4 +1,4 @@
-# 唐总 Keynote 卡片版式深度目录与编排指南（Catalog v6.0 · 30 套全系母本）
+# 唐总 Keynote 卡片版式深度目录与编排指南（Catalog v6.3 · 30 套全系母本 × 黄金视觉中心版）
 
 本目录从唐总桌面的 **全部 3 份官方 Keynote 母本（共 185 页）** 深度提炼并经纯代码 CoreGraphics 逐图实看验证：
 - `/Users/a1/Desktop/唐总-Keynote文件/产品分享1201.key`（**86 页**：极简无框杂志排版、能力跃迁对照、五步技能管线、一脑多形架构树、中心辐射生态、天平图腾、大字拆解批注的母本）
@@ -6,7 +6,7 @@
 - `/Users/a1/Desktop/唐总-Keynote文件/洛可可大会内容1207.key`（**36 页**：几何上升五座山+GAP、高饱和三个确定性竖柱、SKILL Pack 幽灵水印磨砂列卡、双维场景图标矩阵、全屏暗角英雄页的母本）
 
 > 可视化全览图：  
-> - **Mode A（9:16 竖屏口播全系 30 套 `L01–L30`）**：[`keynote_v6_modeA_9x16_preview.jpg`](./keynote_v6_modeA_9x16_preview.jpg)（全部 30 套五大家族 9:16 满幅实屏总览，含 6 种竖屏底部纵深托底锚块）  
+> - **Mode A（9:16 竖屏口播全系 30 套 `L01–L30` · v6.3 方案 B 黄金视觉中心版）**：[`keynote_v6_modeA_9x16_preview.jpg`](./keynote_v6_modeA_9x16_preview.jpg)（全部 30 套五大家族 9:16 满幅实屏总览，整体下移 `+135px` 稳居 `Y = 240..1655` 黄金安全区，含 6 种竖屏底部纵深托底锚块）  
 > - **Mode B（16:9 演讲中窗 / 横屏卡片）**：[`keynote_v6_catalog_preview.jpg`](./keynote_v6_catalog_preview.jpg)（全部 25 套纯代码卡片渲染总览）  
 > 可复用 Swift 组件库：[`scripts/keynote_cards_v6_library.swift`](../scripts/keynote_cards_v6_library.swift)
 
@@ -30,7 +30,7 @@
 5. **双画幅统一挂载（Mode A 9:16 竖屏 × Mode B 16:9 演讲中窗）**：
    - 组件库所有卡片均采用标准 `1080 × 608`（16:9）本地坐标系，通过 `mountKeynoteCard(ctx, in: targetRect)` 一键适配：
      - **Mode B（16:9 演讲/论坛中窗）**：精准贴合 `Y = 650..1258`（`1080×608`）透明中窗；
-     - **Mode A（9:16 全屏口播幕 · 全 30 套纵深优化）**：原生竖屏幕（`L01–L09, L17`）直接调用 `drawModeA_L01..L09 / L17` 满幅绘制；其余 20 套 Keynote 卡片通过 `drawModeAKeynoteScene(..., bottomAnchor:)` 在 `Y = 398..1370` 形成上下双段纵深结构（`photoBanner` 实拍横幅 / `dualPhotos` 双实拍 / `tripleStrip` 三联缩略 / `kpiRow` 三格 KPI / `flameQuote` 渐变金句条 / `auroraPipeline` 流程条），彻底消除竖屏上下空黑感！
+     - **Mode A（9:16 全屏口播幕 · v6.3 Option B 黄金视觉中心）**：顶部起线严格下移至 **`Y ≥ 240`**（眉标 `274` / 胶囊 `338..400` / PIP `296..482`），彻底避开抖音/视频号顶部栏 `Y = 0..210`；原生竖屏幕（`L01–L09, L17`）直接调用 `drawModeA_L01..L09 / L17` 满幅绘制；其余 20 套 Keynote 卡片通过 `drawModeAKeynoteScene(..., bottomAnchor:)` 在 **`Y = 514..1418`** 形成黄金居中上下双段纵深结构（`photoBanner` 实拍横幅 / `dualPhotos` 双实拍 / `tripleStrip` 三联缩略 / `kpiRow` 三格 KPI / `flameQuote` 渐变金句条 / `auroraPipeline` 流程条），字幕稳居 `Y = 1488`、底栏 IP 胶囊稳居 `Y = 1620`（高于 `Y = 1665` 平台底部互动区）！
 6. **短视频「3 秒一眼读完」信息密度上限**：
    - Keynote 原片面向大屏演讲字数偏多，转译为短视频卡片时必须精炼：**主标题 ≤ 14 字、单卡/单栏要点 ≤ 3–4 行、每行 ≤ 12 字**，保留最震撼的几何结构与核心词。
 
