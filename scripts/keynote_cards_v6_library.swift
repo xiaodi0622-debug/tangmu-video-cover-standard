@@ -958,40 +958,53 @@ public struct KNPipeStep {
 public func drawL20_GlowingPipeline(_ ctx: CGContext, title: String, subtitle: String,
                                     steps: [KNPipeStep], footer: String, p: CGFloat = 1.0) {
     beginKNStage(ctx, subtleGlow: false)
-    knAurora(ctx, [KNSpan(title, font: "PingFangSC-Semibold", size: 42, track: 1.0)], x: 44, y: 24, align: .left)
-    knText(ctx, [KNSpan(subtitle, font: "PingFangSC-Ultralight", size: 21, color: KNTheme.silver)], x: 44, y: 80)
+    let hp = knEaseOut(knClamp01(Double(p) / 0.25))
+    knAurora(ctx, [KNSpan(title, font: "PingFangSC-Semibold", size: 42, track: 1.0)], x: 44, y: 24, align: .left, reveal: hp)
+    knUnifiedAlpha(ctx, alpha: hp) {
+        knText(ctx, [KNSpan(subtitle, font: "PingFangSC-Ultralight", size: 21, color: KNTheme.silver)], x: 44, y: 80)
+    }
 
     let n = steps.count
-    let arrowGap: CGFloat = 24, padX: CGFloat = 44
-    let cw = (KN_W - padX * 2 - arrowGap * CGFloat(n - 1)) / CGFloat(n)
-    let cy: CGFloat = 136, ch: CGFloat = 354
-
+    let arrowW: CGFloat = 26
+    let cw = (KN_W - 88 - arrowW * CGFloat(n - 1)) / CGFloat(n)
+    let cy: CGFloat = 134, ch: CGFloat = 374
     for (i, st) in steps.enumerated() {
-        let x = padX + CGFloat(i) * (cw + arrowGap)
-        let r = knRect(x, cy, cw, ch).integral
-        knUnifiedAlpha(ctx, alpha: p) {
+        let sp = knEaseStage(knClamp01((Double(p) - Double(i) * 0.12) / 0.38))
+        let a = max(0.32, Double(sp))
+        let dy = (1.0 - sp) * 34.0
+        let x = 44 + CGFloat(i) * (cw + arrowW)
+        let r = knRect(x, cy + dy, cw, ch).integral
+        knUnifiedAlpha(ctx, alpha: CGFloat(a)) {
             if st.highlighted {
-                knFillGrad(ctx, rect: r, radius: 14, grad: KNTheme.gradEmeraldGlow, angle: 180)
-                knStrokeCard(ctx, rect: r, radius: 14, color: knRGBA(57, 255, 176, 0.70), lw: 1.5)
+                knFillGrad(ctx, rect: r, radius: 14, grad: KNTheme.gradEmeraldGlow, angle: 135)
+                knStrokeGradBorder(ctx, rect: r, radius: 14, grad: KNTheme.gradAurora, lw: 1.8)
             } else {
                 ctx.addPath(knRoundedPath(r, radius: 14))
                 ctx.setFillColor(KNTheme.obsidianCard); ctx.fillPath()
-                knStrokeCard(ctx, rect: r, radius: 14, color: knRGBA(255, 255, 255, 0.14), lw: 1.0)
+                knStrokeCard(ctx, rect: r, radius: 14, color: knRGBA(255,255,255,0.12))
             }
-            knText(ctx, [KNSpan(st.idx, font: "HelveticaNeue-Medium", size: 17, color: st.highlighted ? KNTheme.mint : KNTheme.muted)], x: x + 18, y: cy + 20)
-            knText(ctx, [KNSpan(st.verb, font: "PingFangSC-Semibold", size: n >= 5 ? 30 : 34, color: KNTheme.mint)], x: x + 18, y: cy + 50)
-            knText(ctx, [KNSpan(st.sub, font: "PingFangSC-Semibold", size: n >= 5 ? 18 : 20, color: KNTheme.white)], x: x + 18, y: cy + 106)
-            for (li, ln) in st.lines.prefix(3).enumerated() {
-                knText(ctx, [KNSpan(ln, font: "PingFangSC-Regular", size: n >= 5 ? 16 : 18, color: KNTheme.silver)], x: x + 18, y: cy + 154 + CGFloat(li) * 42)
+            knText(ctx, [KNSpan(st.idx, font: "HelveticaNeue-LightItalic", size: 20, color: st.highlighted ? KNTheme.mint : KNTheme.muted)], x: x + 18, y: cy + dy + 22)
+            knText(ctx, [KNSpan(st.verb, font: "PingFangSC-Semibold", size: 28, color: KNTheme.white)], x: x + 18, y: cy + dy + 54)
+            knText(ctx, [KNSpan(st.sub, font: "PingFangSC-Medium", size: 17, color: st.highlighted ? KNTheme.mint : KNTheme.cyan)], x: x + 18, y: cy + dy + 94)
+            ctx.setFillColor(st.highlighted ? knRGBA(57,255,176,0.35) : knRGBA(255,255,255,0.08))
+            ctx.fill(knRect(x + 18, cy + dy + 132, cw - 36, 1.2))
+            for (li, ln) in st.lines.prefix(4).enumerated() {
+                knText(ctx, [KNSpan("· " + ln, font: "PingFangSC-Regular", size: 17, color: st.highlighted ? KNTheme.white : KNTheme.silver)],
+                       x: x + 18, y: cy + dy + 154 + CGFloat(li) * 38)
             }
-            if i < n - 1 {
-                knText(ctx, [KNSpan("→", font: "HelveticaNeue-Light", size: 22, color: KNTheme.cyan)],
-                       x: x + cw + arrowGap * 0.5, y: cy + ch * 0.5 - 14, align: .center)
+        }
+        if i < n - 1 {
+            let ap = knEaseOut(knClamp01((Double(p) - 0.14 - Double(i) * 0.12) / 0.25))
+            knUnifiedAlpha(ctx, alpha: max(0.25, ap)) {
+                knText(ctx, [KNSpan("→", font: "HelveticaNeue-Light", size: 22, color: st.highlighted ? KNTheme.mint : KNTheme.muted)],
+                       x: x + cw + arrowW * 0.5, y: cy + ch * 0.5 - 14, align: .center)
             }
         }
     }
-    knText(ctx, [KNSpan(footer, font: "PingFangSC-Semibold", size: 24, color: KNTheme.white, track: 0.6)],
-           x: KN_W * 0.5, y: 534, align: .center)
+    let fp = knEaseOut(knClamp01((Double(p) - 0.60) / 0.30))
+    knUnifiedAlpha(ctx, alpha: max(0.25, fp)) {
+        knText(ctx, [KNSpan(footer, font: "PingFangSC-Semibold", size: 20, color: KNTheme.white)], x: 44, y: 540 + (1.0 - fp) * 14)
+    }
 }
 
 // =============================================================================
@@ -1152,31 +1165,44 @@ public func drawL23_TechStackPillars(_ ctx: CGContext, title: String, subFlow: S
                                      stat1: (String, String), stat2: (String, String),
                                      pillars: [KNTechPillar], p: CGFloat = 1.0) {
     beginKNStage(ctx, subtleGlow: false)
-    knAurora(ctx, [KNSpan(title, font: "PingFangSC-Semibold", size: 38, track: 0.8)], x: 44, y: 22, align: .left)
-    knText(ctx, [KNSpan(subFlow, font: "PingFangSC-Medium", size: 17, color: KNTheme.cyan)], x: 44, y: 74)
-    knAurora(ctx, [KNSpan(stat1.0, font: "HelveticaNeue-Bold", size: 40)], x: 694, y: 18, align: .left)
-    knText(ctx, [KNSpan(stat1.1, font: "PingFangSC-Regular", size: 16, color: KNTheme.silver)], x: 694, y: 66)
-    knAurora(ctx, [KNSpan(stat2.0, font: "HelveticaNeue-Bold", size: 40)], x: 866, y: 18, align: .left)
-    knText(ctx, [KNSpan(stat2.1, font: "PingFangSC-Regular", size: 16, color: KNTheme.silver)], x: 866, y: 66)
+    let hp = knEaseOut(knClamp01(Double(p) / 0.28))
+    knAurora(ctx, [KNSpan(title, font: "PingFangSC-Semibold", size: 38, track: 0.8)], x: 44, y: 22, align: .left, reveal: hp)
+    knUnifiedAlpha(ctx, alpha: hp) {
+        knText(ctx, [KNSpan(subFlow, font: "PingFangSC-Medium", size: 17, color: KNTheme.cyan)], x: 44, y: 74)
+    }
+    let stP = knEaseBackOut(knClamp01((Double(p) - 0.10) / 0.32))
+    let stDy = (1.0 - knClamp01(Double(stP))) * 18.0
+    knUnifiedAlpha(ctx, alpha: max(0.30, CGFloat(knClamp01(Double(stP))))) {
+        knAurora(ctx, [KNSpan(stat1.0, font: "HelveticaNeue-Bold", size: 40)], x: 694, y: 18 + CGFloat(stDy), align: .left)
+        knText(ctx, [KNSpan(stat1.1, font: "PingFangSC-Regular", size: 16, color: KNTheme.silver)], x: 694, y: 66 + CGFloat(stDy))
+        knAurora(ctx, [KNSpan(stat2.0, font: "HelveticaNeue-Bold", size: 40)], x: 866, y: 18 + CGFloat(stDy), align: .left)
+        knText(ctx, [KNSpan(stat2.1, font: "PingFangSC-Regular", size: 16, color: KNTheme.silver)], x: 866, y: 66 + CGFloat(stDy))
+    }
 
     let n = pillars.count
     let gap: CGFloat = 24
     let pw = (KN_W - 88 - gap * CGFloat(n - 1)) / CGFloat(n)
-    knUnifiedAlpha(ctx, alpha: p) {
-        for (i, pil) in pillars.enumerated() {
-            let x = 44 + CGFloat(i) * (pw + gap)
-            drawKNIcon(ctx, kind: pil.icon, cx: x + 22, cyTop: 138, size: 30, color: i == 0 ? KNTheme.mint : (i == 1 ? KNTheme.cyan : KNTheme.cobalt), lw: 2.3)
-            knAurora(ctx, [KNSpan(pil.title, font: "PingFangSC-Semibold", size: 24)], x: x + 48, y: 122, align: .left)
-            knText(ctx, [KNSpan(pil.sub, font: "PingFangSC-Regular", size: 16, color: KNTheme.muted)], x: x, y: 162)
+    for (i, pil) in pillars.enumerated() {
+        let sp = knEaseStage(knClamp01((Double(p) - 0.12 - Double(i) * 0.16) / 0.42))
+        let a = max(0.32, Double(sp))
+        let dy = (1.0 - sp) * 48.0
+        let x = 44 + CGFloat(i) * (pw + gap)
+        knUnifiedAlpha(ctx, alpha: CGFloat(a)) {
+            drawKNIcon(ctx, kind: pil.icon, cx: x + 22, cyTop: 138 + dy, size: 30, color: i == 0 ? KNTheme.mint : (i == 1 ? KNTheme.cyan : KNTheme.cobalt), lw: 2.3)
+            knAurora(ctx, [KNSpan(pil.title, font: "PingFangSC-Semibold", size: 24)], x: x + 48, y: 122 + dy, align: .left)
+            knText(ctx, [KNSpan(pil.sub, font: "PingFangSC-Regular", size: 16, color: KNTheme.muted)], x: x, y: 162 + dy)
 
-            let pr = knRect(x, 198, pw, 374).integral
+            let pr = knRect(x, 198 + dy, pw, 374).integral
             knFillGrad(ctx, rect: pr, radius: 18, grad: KNTheme.gradFlame, angle: 135)
             for (k, item) in pil.items.prefix(3).enumerated() {
-                let iy = 224 + CGFloat(k) * 114
-                knText(ctx, [KNSpan(item.0, font: "PingFangSC-Semibold", size: 22, color: KNTheme.white)], x: x + 24, y: iy)
-                knText(ctx, [KNSpan(item.1, font: "PingFangSC-Regular", size: 17, color: knRGBA(255,255,255,0.86))], x: x + 24, y: iy + 36)
-                if k < pil.items.prefix(3).count - 1 {
-                    ctx.setFillColor(knRGBA(255,255,255,0.16)); ctx.fill(knRect(x + 24, iy + 88, pw - 48, 1.0))
+                let ip = knEaseOut(knClamp01((Double(p) - 0.24 - Double(i) * 0.14 - Double(k) * 0.08) / 0.30))
+                let iy = 224 + dy + CGFloat(k) * 114 + (1.0 - ip) * 14.0
+                knUnifiedAlpha(ctx, alpha: max(0.35, ip)) {
+                    knText(ctx, [KNSpan(item.0, font: "PingFangSC-Semibold", size: 22, color: KNTheme.white)], x: x + 24, y: iy)
+                    knText(ctx, [KNSpan(item.1, font: "PingFangSC-Regular", size: 17, color: knRGBA(255,255,255,0.86))], x: x + 24, y: iy + 36)
+                    if k < pil.items.prefix(3).count - 1 {
+                        ctx.setFillColor(knRGBA(255,255,255,0.16)); ctx.fill(knRect(x + 24, iy + 88, pw - 48, 1.0))
+                    }
                 }
             }
         }
@@ -1189,33 +1215,61 @@ public func drawL23_TechStackPillars(_ ctx: CGContext, title: String, subFlow: S
 public func drawL24_MinimalVS(_ ctx: CGContext, leftTitle: String, leftItems: [String],
                               rightEyebrow: String, rightMid: String, rightHero1: String, rightHero2: String, p: CGFloat = 1.0) {
     beginKNStage(ctx, subtleGlow: false)
-    knUnifiedAlpha(ctx, alpha: p) {
-        knText(ctx, [KNSpan(leftTitle, font: "PingFangSC-Ultralight", size: 36, color: KNTheme.silver, track: 1.5)], x: 76, y: 108)
-        for (i, item) in leftItems.prefix(6).enumerated() {
-            knText(ctx, [KNSpan(item, font: "PingFangSC-Semibold", size: 28, color: KNTheme.white)], x: 76, y: 188 + CGFloat(i) * 52)
+    let lp0 = knEaseOut(knClamp01(Double(p) / 0.22))
+    knUnifiedAlpha(ctx, alpha: max(0.35, lp0)) {
+        knText(ctx, [KNSpan(leftTitle, font: "PingFangSC-Ultralight", size: 36, color: KNTheme.silver, track: 1.5)], x: 76 - (1.0 - lp0) * 24, y: 108)
+    }
+    for (i, item) in leftItems.prefix(6).enumerated() {
+        let sp = knEaseStage(knClamp01((Double(p) - 0.05 - Double(i) * 0.07) / 0.28))
+        let dx = (1.0 - sp) * -32.0
+        knUnifiedAlpha(ctx, alpha: max(0.28, sp)) {
+            knText(ctx, [KNSpan(item, font: "PingFangSC-Semibold", size: 28, color: KNTheme.white)], x: 76 + dx, y: 188 + CGFloat(i) * 52)
         }
-        knText(ctx, [KNSpan("VS", font: "HelveticaNeue-UltraLight", size: 112, color: KNTheme.cobalt, track: 4.0)], x: 526, y: 248, align: .center)
-        knText(ctx, [KNSpan(rightEyebrow, font: "PingFangSC-Ultralight", size: 34, color: KNTheme.silver, track: 1.2)], x: 656, y: 112)
-        knText(ctx, [KNSpan(rightMid, font: "PingFangSC-Ultralight", size: 68, color: KNTheme.white, track: 2.0)], x: 656, y: 174)
-        knAurora(ctx, [KNSpan(rightHero1, font: "PingFangSC-Semibold", size: 66, track: 2.0)], x: 656, y: 282, align: .left)
-        knAurora(ctx, [KNSpan(rightHero2, font: "PingFangSC-Semibold", size: 68, track: 2.0)], x: 656, y: 374, align: .left)
+    }
+    let vsP = knEaseBackOut(knClamp01((Double(p) - 0.34) / 0.26))
+    let vsA = max(0.28, knClamp01(Double(vsP)))
+    let vsDy = (1.0 - knClamp01(Double(vsP))) * 22.0
+    knUnifiedAlpha(ctx, alpha: CGFloat(vsA)) {
+        knText(ctx, [KNSpan("VS", font: "HelveticaNeue-UltraLight", size: 112, color: KNTheme.cobalt, track: 4.0)], x: 526, y: 248 + CGFloat(vsDy), align: .center)
+    }
+    let r0 = knEaseOut(knClamp01((Double(p) - 0.44) / 0.26))
+    let r1 = knEaseStage(knClamp01((Double(p) - 0.56) / 0.28))
+    let r2 = knEaseStage(knClamp01((Double(p) - 0.68) / 0.28))
+    knUnifiedAlpha(ctx, alpha: max(0.25, r0)) {
+        knText(ctx, [KNSpan(rightEyebrow, font: "PingFangSC-Ultralight", size: 34, color: KNTheme.silver, track: 1.2)], x: 656 + (1.0 - r0) * 28, y: 112)
+        knText(ctx, [KNSpan(rightMid, font: "PingFangSC-Ultralight", size: 68, color: KNTheme.white, track: 2.0)], x: 656 + (1.0 - r0) * 32, y: 174)
+    }
+    knUnifiedAlpha(ctx, alpha: max(0.22, r1)) {
+        knAurora(ctx, [KNSpan(rightHero1, font: "PingFangSC-Semibold", size: 66, track: 2.0)], x: 656, y: 282 + (1.0 - r1) * 18, align: .left, reveal: max(0.25, r1))
+    }
+    knUnifiedAlpha(ctx, alpha: max(0.20, r2)) {
+        knAurora(ctx, [KNSpan(rightHero2, font: "PingFangSC-Semibold", size: 68, track: 2.0)], x: 656, y: 374 + (1.0 - r2) * 18, align: .left, reveal: max(0.25, r2))
     }
 }
 
 public func drawL24b_PillMatrix(_ ctx: CGContext, eyebrow: String, title: String,
                                 pills: [String], highlightIndices: Set<Int> = [], p: CGFloat = 1.0) {
     beginKNStage(ctx, subtleGlow: false)
-    knUnifiedAlpha(ctx, alpha: p) {
+    let hp = knEaseOut(knClamp01(Double(p) / 0.24))
+    knUnifiedAlpha(ctx, alpha: hp) {
         knText(ctx, [KNSpan(eyebrow, font: "PingFangSC-Ultralight", size: 24, color: KNTheme.cyan, track: 8.0)], x: KN_W * 0.5, y: 54, align: .center)
-        knAurora(ctx, [KNSpan(title, font: "PingFangSC-Ultralight", size: 68, track: 3.0)], x: KN_W * 0.5, y: 102, align: .center)
-        let cols = 3, gapX: CGFloat = 34, gapY: CGFloat = 34, padX: CGFloat = 68
-        let pw = (KN_W - padX * 2 - gapX * 2) / 3.0, ph: CGFloat = 114, startY: CGFloat = 256
-        for (i, label) in pills.prefix(6).enumerated() {
-            let rIdx = i / cols, cIdx = i % cols
-            let x = padX + CGFloat(cIdx) * (pw + gapX), y = startY + CGFloat(rIdx) * (ph + gapY)
-            let rect = knRect(x, y, pw, ph).integral
-            let isHi = highlightIndices.contains(i)
-            knFillGrad(ctx, rect: rect, radius: 57, grad: isHi ? KNTheme.gradAurora : KNTheme.gradPillBlue, angle: 0)
+    }
+    knAurora(ctx, [KNSpan(title, font: "PingFangSC-Ultralight", size: 68, track: 3.0)], x: KN_W * 0.5, y: 102, align: .center, reveal: hp)
+
+    let cols = 3, gapX: CGFloat = 34, gapY: CGFloat = 34, padX: CGFloat = 68
+    let pw = (KN_W - padX * 2 - gapX * 2) / 3.0, ph: CGFloat = 114, startY: CGFloat = 256
+    for (i, label) in pills.prefix(6).enumerated() {
+        let sp = knEaseBackOut(knClamp01((Double(p) - 0.12 - Double(i) * 0.11) / 0.32))
+        let cSp = CGFloat(knClamp01(Double(sp)))
+        let rIdx = i / cols, cIdx = i % cols
+        let x = padX + CGFloat(cIdx) * (pw + gapX)
+        let y = startY + CGFloat(rIdx) * (ph + gapY) + (1.0 - cSp) * 32.0
+        let sc = knLerp(0.90, 1.0, cSp)
+        let w = pw * sc, h = ph * sc
+        let rect = knRect(x + (pw - w) * 0.5, y + (ph - h) * 0.5, w, h).integral
+        let isHi = highlightIndices.contains(i)
+        knUnifiedAlpha(ctx, alpha: max(0.30, cSp)) {
+            knFillGrad(ctx, rect: rect, radius: h * 0.5, grad: isHi ? KNTheme.gradAurora : KNTheme.gradPillBlue, angle: 0)
             knCenteredInBox(ctx, [
                 KNSpan(label, font: isHi ? "PingFangSC-Semibold" : "PingFangSC-Light", size: 32,
                        color: isHi ? KNTheme.inkDark : KNTheme.white, track: 1.4)
@@ -1233,17 +1287,24 @@ public struct KNSlashCol {
 }
 public func drawL25_SlashHierarchy(_ ctx: CGContext, title: String, cols: [KNSlashCol], p: CGFloat = 1.0) {
     beginKNStage(ctx, subtleGlow: false)
-    knUnifiedAlpha(ctx, alpha: p) {
-        knAurora(ctx, [KNSpan(title, font: "PingFangSC-Ultralight", size: 70, track: 4.0)], x: KN_W * 0.5, y: 54, align: .center)
-        let n = cols.count, gap: CGFloat = 28, padX: CGFloat = 56
-        let cw = (KN_W - padX * 2 - gap * CGFloat(n - 1)) / CGFloat(n)
-        for (i, col) in cols.enumerated() {
-            let x = padX + CGFloat(i) * (cw + gap)
-            knAurora(ctx, [KNSpan("/ " + col.title, font: "PingFangSC-Ultralight", size: 34, track: 1.0)], x: x, y: 204, align: .left)
-            knText(ctx, [KNSpan(col.en, font: "HelveticaNeue-UltraLight", size: 22, color: knRGBA(96, 152, 198, 0.80))], x: x + 16, y: 264)
-            ctx.setFillColor(knRGBA(57, 255, 176, 0.24)); ctx.fill(knRect(x + 16, 304, 42, 1.5))
+    let hp = knEaseOut(knClamp01(Double(p) / 0.24))
+    knAurora(ctx, [KNSpan(title, font: "PingFangSC-Ultralight", size: 70, track: 4.0)], x: KN_W * 0.5, y: 54, align: .center, reveal: hp)
+
+    let n = cols.count, gap: CGFloat = 28, padX: CGFloat = 56
+    let cw = (KN_W - padX * 2 - gap * CGFloat(n - 1)) / CGFloat(n)
+    for (i, col) in cols.enumerated() {
+        let sp = knEaseStage(knClamp01((Double(p) - 0.14 - Double(i) * 0.18) / 0.40))
+        let dy = (1.0 - sp) * 44.0
+        let x = padX + CGFloat(i) * (cw + gap)
+        knUnifiedAlpha(ctx, alpha: max(0.30, sp)) {
+            knAurora(ctx, [KNSpan("/ " + col.title, font: "PingFangSC-Ultralight", size: 34, track: 1.0)], x: x, y: 204 + dy, align: .left)
+            knText(ctx, [KNSpan(col.en, font: "HelveticaNeue-UltraLight", size: 22, color: knRGBA(96, 152, 198, 0.80))], x: x + 16, y: 264 + dy)
+            ctx.setFillColor(knRGBA(57, 255, 176, 0.36)); ctx.fill(knRect(x + 16, 304 + dy, max(4, 48 * sp), 2.0))
             for (li, ln) in col.lines.prefix(4).enumerated() {
-                knText(ctx, [KNSpan(ln, font: "PingFangSC-Light", size: 21, color: KNTheme.silver)], x: x + 16, y: 326 + CGFloat(li) * 40)
+                let lp = knEaseOut(knClamp01((Double(p) - 0.24 - Double(i) * 0.16 - Double(li) * 0.06) / 0.26))
+                knUnifiedAlpha(ctx, alpha: max(0.28, lp)) {
+                    knText(ctx, [KNSpan(ln, font: "PingFangSC-Light", size: 21, color: KNTheme.silver)], x: x + 16, y: 326 + dy + CGFloat(li) * 40 + (1.0 - lp) * 12)
+                }
             }
         }
     }
@@ -1285,20 +1346,30 @@ public func drawL26_HeroArrowShift(_ ctx: CGContext, leftLine1: String, leftLine
                                    rightEyebrow: String, colL: String, colR: String,
                                    rows: [(String, String)], footer: String, p: CGFloat = 1.0) {
     beginKNStage(ctx, subtleGlow: false)
-    knUnifiedAlpha(ctx, alpha: p) {
-        knAurora(ctx, [KNSpan(leftLine1, font: "PingFangSC-Semibold", size: 78, track: 2.0)], x: 64, y: 176, align: .left)
-        knAurora(ctx, [KNSpan(leftLine2, font: "PingFangSC-Semibold", size: 78, track: 2.0)], x: 64, y: 274, align: .left)
-        knText(ctx, [KNSpan(rightEyebrow, font: "PingFangSC-Ultralight", size: 36, color: KNTheme.white, track: 1.5)], x: 468, y: 78)
-        knText(ctx, [KNSpan(colL, font: "PingFangSC-Semibold", size: 28, color: KNTheme.muted)], x: 586, y: 158, align: .right)
-        knText(ctx, [KNSpan(colR, font: "PingFangSC-Semibold", size: 28, color: KNTheme.mint)], x: 696, y: 158, align: .left)
-        for (i, row) in rows.prefix(4).enumerated() {
-            let ry: CGFloat = 224 + CGFloat(i) * 62
-            knText(ctx, [KNSpan(row.0, font: "PingFangSC-Light", size: 23, color: KNTheme.silver)], x: 586, y: ry, align: .right)
-            knText(ctx, [KNSpan("▶", font: "PingFangSC-Semibold", size: 18, color: KNTheme.cyan)], x: 642, y: ry + 4, align: .center)
-            knText(ctx, [KNSpan(row.1, font: "PingFangSC-Medium", size: 23, color: KNTheme.white)], x: 696, y: ry, align: .left)
+    let lp = knEaseStage(knClamp01(Double(p) / 0.30))
+    knUnifiedAlpha(ctx, alpha: max(0.35, lp)) {
+        knAurora(ctx, [KNSpan(leftLine1, font: "PingFangSC-Semibold", size: 78, track: 2.0)], x: 64, y: 176 + (1.0 - lp) * 20, align: .left, reveal: max(0.3, lp))
+        knAurora(ctx, [KNSpan(leftLine2, font: "PingFangSC-Semibold", size: 78, track: 2.0)], x: 64, y: 274 + (1.0 - lp) * 20, align: .left, reveal: max(0.2, knEaseOut(knClamp01((Double(p) - 0.08)/0.28))))
+    }
+    let hp = knEaseOut(knClamp01((Double(p) - 0.14) / 0.26))
+    knUnifiedAlpha(ctx, alpha: max(0.30, hp)) {
+        knText(ctx, [KNSpan(rightEyebrow, font: "PingFangSC-Ultralight", size: 26, color: KNTheme.silver)], x: 438, y: 98)
+        knText(ctx, [KNSpan(colL, font: "PingFangSC-Medium", size: 21, color: KNTheme.muted)], x: 438, y: 158)
+        knText(ctx, [KNSpan(colR, font: "PingFangSC-Semibold", size: 21, color: KNTheme.mint)], x: 686, y: 158)
+    }
+    for (i, row) in rows.prefix(4).enumerated() {
+        let sp = knEaseStage(knClamp01((Double(p) - 0.22 - Double(i) * 0.13) / 0.32))
+        let dx = (1.0 - sp) * -30.0
+        let ry = 210 + CGFloat(i) * 58
+        knUnifiedAlpha(ctx, alpha: max(0.28, sp)) {
+            knText(ctx, [KNSpan(row.0, font: "PingFangSC-Regular", size: 21, color: KNTheme.silver)], x: 438 + dx, y: ry)
+            knText(ctx, [KNSpan("▶", font: "PingFangSC-Semibold", size: 15, color: KNTheme.mint)], x: 646 + dx * 0.5, y: ry + 4, align: .center)
+            knText(ctx, [KNSpan(row.1, font: "PingFangSC-Semibold", size: 21, color: KNTheme.white)], x: 686 - dx * 0.6, y: ry)
         }
-        ctx.setFillColor(knRGBA(255,255,255,0.12)); ctx.fill(knRect(120, 494, 840, 1.0))
-        knText(ctx, [KNSpan(footer, font: "PingFangSC-Semibold", size: 25, color: KNTheme.white, track: 0.6)], x: KN_W * 0.5, y: 522, align: .center)
+    }
+    let fp = knEaseOut(knClamp01((Double(p) - 0.72) / 0.26))
+    knUnifiedAlpha(ctx, alpha: max(0.25, fp)) {
+        knText(ctx, [KNSpan(footer, font: "PingFangSC-Semibold", size: 21, color: KNTheme.white)], x: KN_W * 0.5, y: 492 + (1.0 - fp) * 16, align: .center)
     }
 }
 
@@ -1310,24 +1381,33 @@ public struct KNRailSection {
 }
 public func drawL26b_TwoTierRailList(_ ctx: CGContext, title: String, sections: [KNRailSection], p: CGFloat = 1.0) {
     beginKNStage(ctx, subtleGlow: false)
-    knUnifiedAlpha(ctx, alpha: p) {
-        knAurora(ctx, [KNSpan(title, font: "PingFangSC-Semibold", size: 54, track: 2.0)], x: KN_W * 0.5, y: 42, align: .center)
-        let secYs: [CGFloat] = [166, 378]
-        for (si, sec) in sections.prefix(2).enumerated() {
-            let sy = secYs[si]
-            knText(ctx, [KNSpan(sec.leftTitle1, font: "PingFangSC-Semibold", size: 32, color: KNTheme.white)], x: 88, y: sy)
-            if let l2 = sec.leftTitle2 {
-                knText(ctx, [KNSpan(l2, font: "PingFangSC-Semibold", size: 32, color: KNTheme.white)], x: 88, y: sy + 44)
+    let hp = knEaseOut(knClamp01(Double(p) / 0.24))
+    knAurora(ctx, [KNSpan(title, font: "PingFangSC-Semibold", size: 54, track: 2.0)], x: KN_W * 0.5, y: 42, align: .center, reveal: hp)
+    let secYs: [CGFloat] = [166, 378]
+    for (si, sec) in sections.prefix(2).enumerated() {
+        let sy = secYs[si]
+        let sp = knEaseStage(knClamp01((Double(p) - 0.14 - Double(si) * 0.34) / 0.34))
+        let dx = (1.0 - sp) * -32.0
+        knUnifiedAlpha(ctx, alpha: max(0.30, sp)) {
+            knText(ctx, [KNSpan(sec.leftTitle1, font: "PingFangSC-Semibold", size: 34, color: KNTheme.white)], x: 88 + dx, y: sy)
+            if let t2 = sec.leftTitle2 {
+                knText(ctx, [KNSpan(t2, font: "PingFangSC-Semibold", size: 34, color: KNTheme.white)], x: 88 + dx, y: sy + 44)
             }
-            for (ii, it) in sec.items.prefix(3).enumerated() {
-                let iy = sy + CGFloat(ii) * 52
+        }
+        for (ii, it) in sec.items.prefix(3).enumerated() {
+            let bp = knEaseStage(knClamp01((Double(p) - 0.20 - Double(si) * 0.34 - Double(ii) * 0.10) / 0.30))
+            let iy = sy + CGFloat(ii) * 52 + (1.0 - bp) * 18.0
+            knUnifiedAlpha(ctx, alpha: max(0.28, bp)) {
                 knText(ctx, [
                     KNSpan("○  ", font: "PingFangSC-Medium", size: 22, color: KNTheme.mint),
                     KNSpan(it.0, font: "PingFangSC-Semibold", size: 23, color: KNTheme.white),
                     KNSpan(it.1.isEmpty ? "" : "：" + it.1, font: "PingFangSC-Light", size: 23, color: KNTheme.silver)
                 ], x: 356, y: iy)
             }
-            if si == 0 { ctx.setFillColor(knRGBA(255,255,255,0.10)); ctx.fill(knRect(88, 344, 904, 1.0)) }
+        }
+        if si == 0 {
+            let lp = knEaseOut(knClamp01((Double(p) - 0.36) / 0.24))
+            ctx.setFillColor(knRGBA(57, 255, 176, 0.24 * lp)); ctx.fill(knRect(88, 344, max(4, 904 * lp), 1.5))
         }
     }
 }
@@ -1372,17 +1452,30 @@ public func drawL27_PhilosophyScale(_ ctx: CGContext, theses: [(String, String)]
 public func drawL27b_KeywordAnatomy(_ ctx: CGContext, tagOverLeft: String, wordLeft: String, wordRight: String,
                                     leftPoints: [String], rightPoints: [String], p: CGFloat = 1.0) {
     beginKNStage(ctx, subtleGlow: false)
-    knUnifiedAlpha(ctx, alpha: p) {
-        knText(ctx, [KNSpan("【\(tagOverLeft)】", font: "PingFangSC-Medium", size: 24, color: KNTheme.white)], x: 376, y: 74, align: .center)
+    let p0 = knEaseOut(knClamp01(Double(p) / 0.22))
+    let pL = knEaseStage(knClamp01((Double(p) - 0.08) / 0.30))
+    let pR = knEaseStage(knClamp01((Double(p) - 0.22) / 0.30))
+    knUnifiedAlpha(ctx, alpha: max(0.32, p0)) {
+        knText(ctx, [KNSpan("【\(tagOverLeft)】", font: "PingFangSC-Medium", size: 24, color: KNTheme.white)], x: 376, y: 74 + (1.0 - p0) * 14, align: .center)
         knText(ctx, [KNSpan("“", font: "Georgia-Bold", size: 96, color: knRGBA(255,255,255,0.22))], x: 176, y: 94)
         knText(ctx, [KNSpan("”", font: "Georgia-Bold", size: 96, color: knRGBA(255,255,255,0.22))], x: 866, y: 94)
-        knAurora(ctx, [KNSpan(wordLeft, font: "PingFangSC-Ultralight", size: 122, track: 10.0)], x: 368, y: 120, align: .center)
-        knAurora(ctx, [KNSpan(wordRight, font: "PingFangSC-Ultralight", size: 122, track: 10.0)], x: 716, y: 120, align: .center)
-        for (i, pt) in leftPoints.prefix(4).enumerated() {
-            knText(ctx, [KNSpan("○  " + pt, font: "PingFangSC-Light", size: 24, color: KNTheme.silver)], x: 214, y: 328 + CGFloat(i) * 52)
+    }
+    knUnifiedAlpha(ctx, alpha: max(0.30, pL)) {
+        knAurora(ctx, [KNSpan(wordLeft, font: "PingFangSC-Ultralight", size: 122, track: 10.0)], x: 368, y: 120 + (1.0 - pL) * 20, align: .center, reveal: max(0.3, pL))
+    }
+    knUnifiedAlpha(ctx, alpha: max(0.28, pR)) {
+        knAurora(ctx, [KNSpan(wordRight, font: "PingFangSC-Ultralight", size: 122, track: 10.0)], x: 716, y: 120 + (1.0 - pR) * 20, align: .center, reveal: max(0.3, pR))
+    }
+    for (i, pt) in leftPoints.prefix(4).enumerated() {
+        let bp = knEaseStage(knClamp01((Double(p) - 0.34 - Double(i) * 0.11) / 0.28))
+        knUnifiedAlpha(ctx, alpha: max(0.26, bp)) {
+            knText(ctx, [KNSpan("○  " + pt, font: "PingFangSC-Light", size: 24, color: KNTheme.silver)], x: 214, y: 328 + CGFloat(i) * 52 + (1.0 - bp) * 20)
         }
-        for (i, pt) in rightPoints.prefix(4).enumerated() {
-            knText(ctx, [KNSpan("○  " + pt, font: "PingFangSC-Light", size: 24, color: KNTheme.silver)], x: 586, y: 328 + CGFloat(i) * 52)
+    }
+    for (i, pt) in rightPoints.prefix(4).enumerated() {
+        let bp = knEaseStage(knClamp01((Double(p) - 0.48 - Double(i) * 0.11) / 0.28))
+        knUnifiedAlpha(ctx, alpha: max(0.24, bp)) {
+            knText(ctx, [KNSpan("○  " + pt, font: "PingFangSC-Light", size: 24, color: KNTheme.silver)], x: 586, y: 328 + CGFloat(i) * 52 + (1.0 - bp) * 20)
         }
     }
 }
@@ -1545,29 +1638,41 @@ public func drawL29b_GrowthBarsKPI(_ ctx: CGContext, titleL: String, titleR: Str
                                    bars: [KNGrowthBar], heroPre: String, heroVal: String, heroPost: String,
                                    footer: String, p: CGFloat = 1.0) {
     beginKNStage(ctx, subtleGlow: false)
+    let hp = knEaseOut(knClamp01(Double(p) / 0.22))
     knAurora(ctx, [
         KNSpan(titleL, font: "PingFangSC-Semibold", size: 38, track: 0.8),
         KNSpan("  |  ", font: "PingFangSC-Ultralight", size: 36),
         KNSpan(titleR, font: "PingFangSC-Ultralight", size: 36, track: 1.0)
-    ], x: 48, y: 28, align: .left)
-    knText(ctx, [KNSpan(chartLabel, font: "PingFangSC-Semibold", size: 22, color: KNTheme.white)], x: 48, y: 102)
+    ], x: 48, y: 28, align: .left, reveal: hp)
+    knUnifiedAlpha(ctx, alpha: hp) {
+        knText(ctx, [KNSpan(chartLabel, font: "PingFangSC-Semibold", size: 22, color: KNTheme.white)], x: 48, y: 102)
+    }
 
     let baseYMW: CGFloat = 456, maxBarH: CGFloat = 258, barW: CGFloat = 86, gap: CGFloat = 78, startX: CGFloat = 68
-    ctx.setFillColor(knRGBA(255,255,255,0.28)); ctx.fill(knRect(48, baseYMW, 626, 1.5))
+    ctx.setFillColor(knRGBA(255,255,255,0.28)); ctx.fill(knRect(48, baseYMW, max(10, 626 * hp), 1.5))
 
     for (i, b) in bars.prefix(4).enumerated() {
+        let bp = knEaseStage(knClamp01((Double(p) - 0.10 - Double(i) * 0.14) / 0.36))
         let bx = startX + CGFloat(i) * (barW + gap)
-        let bh = max(10, maxBarH * b.ratio * p)
-        ctx.setFillColor(b.color); ctx.fill(knRect(bx, baseYMW - bh, barW, bh).integral)
-        knText(ctx, [KNSpan(b.valLabel, font: "PingFangSC-Semibold", size: 26, color: KNTheme.white)], x: bx + barW * 0.5, y: baseYMW - bh - 42, align: .center)
-        knText(ctx, [KNSpan(b.year, font: "PingFangSC-Regular", size: 20, color: KNTheme.silver)], x: bx + barW * 0.5, y: baseYMW + 16, align: .center)
+        let bh = max(8, maxBarH * b.ratio * max(0.08, bp))
+        knUnifiedAlpha(ctx, alpha: max(0.32, bp)) {
+            ctx.setFillColor(b.color); ctx.fill(knRect(bx, baseYMW - bh, barW, bh).integral)
+            knText(ctx, [KNSpan(b.valLabel, font: "PingFangSC-Semibold", size: 26, color: KNTheme.white)], x: bx + barW * 0.5, y: baseYMW - bh - 42, align: .center)
+            knText(ctx, [KNSpan(b.year, font: "PingFangSC-Regular", size: 20, color: KNTheme.silver)], x: bx + barW * 0.5, y: baseYMW + 16, align: .center)
+        }
     }
-    knUnifiedAlpha(ctx, alpha: p) {
-        knText(ctx, [KNSpan(heroPre, font: "PingFangSC-Medium", size: 22, color: KNTheme.silver)], x: 716, y: 226)
-        knAurora(ctx, [KNSpan(heroVal, font: "HelveticaNeue-Bold", size: 78, track: 1.0)], x: 712, y: 260, align: .left)
-        knText(ctx, [KNSpan(heroPost, font: "PingFangSC-Medium", size: 24, color: KNTheme.white)], x: 716, y: 360)
+    let kp = knEaseBackOut(knClamp01((Double(p) - 0.62) / 0.32))
+    let cKp = CGFloat(knClamp01(Double(kp)))
+    let kDy = (1.0 - cKp) * 28.0
+    knUnifiedAlpha(ctx, alpha: max(0.25, cKp)) {
+        knText(ctx, [KNSpan(heroPre, font: "PingFangSC-Medium", size: 22, color: KNTheme.silver)], x: 716, y: 226 + kDy)
+        knAurora(ctx, [KNSpan(heroVal, font: "HelveticaNeue-Bold", size: 78, track: 1.0)], x: 712, y: 260 + kDy, align: .left)
+        knText(ctx, [KNSpan(heroPost, font: "PingFangSC-Medium", size: 24, color: KNTheme.white)], x: 716, y: 360 + kDy)
     }
-    knText(ctx, [KNSpan(footer, font: "PingFangSC-Semibold", size: 24, color: KNTheme.white)], x: 48, y: 528)
+    let fp = knEaseOut(knClamp01((Double(p) - 0.70) / 0.25))
+    knUnifiedAlpha(ctx, alpha: max(0.28, fp)) {
+        knText(ctx, [KNSpan(footer, font: "PingFangSC-Semibold", size: 24, color: KNTheme.white)], x: 48, y: 528 + (1.0 - fp) * 14)
+    }
 }
 
 // =============================================================================
@@ -2949,57 +3054,55 @@ public func drawL38_PastVsNowCleanSplit(_ ctx: CGContext, title: String, subtitl
                                         rightHeading: String, rightPoints: [String],
                                         conclusion: String, p: CGFloat = 1.0) {
     beginKNStage(ctx, subtleGlow: false)
-    let ep = knEaseOut(Double(p))
-
-    knUnifiedAlpha(ctx, alpha: ep) {
-        knAurora(ctx, [KNSpan(title, font: "PingFangSC-Semibold", size: 42, color: KNTheme.white)],
-                 x: KN_W * 0.5, y: 42, align: .center)
+    let hp = knEaseOut(knClamp01(Double(p) / 0.24))
+    knAurora(ctx, [KNSpan(title, font: "PingFangSC-Semibold", size: 42, color: KNTheme.white)],
+             x: KN_W * 0.5, y: 42, align: .center, reveal: hp)
+    knUnifiedAlpha(ctx, alpha: hp) {
         knText(ctx, [KNSpan(subtitle, font: "PingFangSC-Ultralight", size: 28, color: KNTheme.silver, track: 2.0)],
                x: KN_W * 0.5, y: 102, align: .center)
     }
 
-    // Crisp horizontal aurora hairline divider + glowing center node
-    let lineW = (KN_W - 140) * ep
+    let beamP = knEaseStage(knClamp01((Double(p) - 0.08) / 0.30))
+    let lineW = (KN_W - 140) * beamP
     let lx = (KN_W - lineW) * 0.5
-    knFillGrad(ctx, rect: knRect(lx, 166, max(2, lineW), 2.0), radius: 1, grad: KNTheme.gradAurora, angle: 0)
+    knFillGrad(ctx, rect: knRect(lx, 166, max(2, lineW), 2.2), radius: 1, grad: KNTheme.gradAurora, angle: 0)
+    ctx.setFillColor(knRGBA(255,255,255,0.14 * beamP)); ctx.fill(knRect(KN_W * 0.5, 204, 1.5, max(2, 246 * beamP)))
 
-    // Vertical faint center separator (frameless!)
-    ctx.setFillColor(knRGBA(255,255,255,0.12 * ep))
-    ctx.fill(knRect(KN_W * 0.5, 204, 1.5, 246))
-
-    // Left column: Past (muted slate/silver)
-    let spL = knEaseOut(knClamp01((Double(p) - 0.10) / 0.45))
-    knUnifiedAlpha(ctx, alpha: CGFloat(max(0.32, Double(spL)))) {
-        knText(ctx, [KNSpan(leftHeading, font: "PingFangSC-Ultralight", size: 36, color: KNTheme.muted)],
-               x: 112, y: 204)
-        for (i, pt) in leftPoints.prefix(4).enumerated() {
+    let spL0 = knEaseStage(knClamp01((Double(p) - 0.12) / 0.28))
+    knUnifiedAlpha(ctx, alpha: max(0.32, spL0)) {
+        knText(ctx, [KNSpan(leftHeading, font: "PingFangSC-Ultralight", size: 36, color: KNTheme.muted)], x: 112 - (1.0 - spL0) * 28, y: 204)
+    }
+    for (i, pt) in leftPoints.prefix(4).enumerated() {
+        let lp = knEaseStage(knClamp01((Double(p) - 0.16 - Double(i) * 0.08) / 0.26))
+        knUnifiedAlpha(ctx, alpha: max(0.28, lp)) {
             knText(ctx, [
                 KNSpan("—  ", font: "PingFangSC-Regular", size: 22, color: KNTheme.dim),
                 KNSpan(pt, font: "PingFangSC-Regular", size: 23, color: KNTheme.silver)
-            ], x: 112, y: 274 + CGFloat(i) * 48)
+            ], x: 112 - (1.0 - lp) * 28, y: 274 + CGFloat(i) * 48)
         }
     }
 
-    // Right column: Now (luminous Aurora Mint + bright white)
-    let spR = knEaseOut(knClamp01((Double(p) - 0.24) / 0.45))
-    knUnifiedAlpha(ctx, alpha: CGFloat(max(0.32, Double(spR)))) {
-        knAurora(ctx, [KNSpan(rightHeading, font: "PingFangSC-Semibold", size: 36, color: KNTheme.white)],
-                 x: 594, y: 204)
-        for (i, pt) in rightPoints.prefix(4).enumerated() {
+    let spR0 = knEaseStage(knClamp01((Double(p) - 0.36) / 0.28))
+    knUnifiedAlpha(ctx, alpha: max(0.28, spR0)) {
+        knAurora(ctx, [KNSpan(rightHeading, font: "PingFangSC-Semibold", size: 36, color: KNTheme.white)], x: 594 + (1.0 - spR0) * 28, y: 204)
+    }
+    for (i, pt) in rightPoints.prefix(4).enumerated() {
+        let rp = knEaseStage(knClamp01((Double(p) - 0.42 - Double(i) * 0.08) / 0.26))
+        knUnifiedAlpha(ctx, alpha: max(0.26, rp)) {
             knText(ctx, [
                 KNSpan("▸  ", font: "PingFangSC-Semibold", size: 22, color: KNTheme.mint),
                 KNSpan(pt, font: "PingFangSC-Medium", size: 23, color: KNTheme.white)
-            ], x: 594, y: 274 + CGFloat(i) * 48)
+            ], x: 594 + (1.0 - rp) * 28, y: 274 + CGFloat(i) * 48)
         }
     }
 
-    // Bottom centered single-line thesis
-    let spB = knEaseOut(knClamp01((Double(p) - 0.42) / 0.42))
-    knUnifiedAlpha(ctx, alpha: CGFloat(max(0.25, Double(spB)))) {
-        let cr = knRect(120, 496, KN_W - 240, 56).integral
+    let spB = knEaseBackOut(knClamp01((Double(p) - 0.68) / 0.28))
+    let cB = CGFloat(knClamp01(Double(spB)))
+    knUnifiedAlpha(ctx, alpha: max(0.24, cB)) {
+        let cr = knRect(120, 496 + (1.0 - cB) * 22, KN_W - 240, 56).integral
         ctx.addPath(knRoundedPath(cr, radius: 28))
-        ctx.setFillColor(knRGBA(14, 34, 42, 0.85)); ctx.fillPath()
-        knStrokeCard(ctx, rect: cr, radius: 28, color: knRGBA(57, 255, 176, 0.35), lw: 1.2)
+        ctx.setFillColor(knRGBA(14, 34, 42, 0.88)); ctx.fillPath()
+        knStrokeCard(ctx, rect: cr, radius: 28, color: knRGBA(57, 255, 176, 0.42), lw: 1.3)
         knCenteredInBox(ctx, [KNSpan(conclusion, font: "PingFangSC-Semibold", size: 20, color: KNTheme.white)],
                         box: cr, x: KN_W * 0.5, align: .center)
     }
@@ -3020,25 +3123,22 @@ public func drawL39_LeftPhotoRightFeatureList(_ ctx: CGContext, title: String, s
                                               proofImg: CGImage, proofBadge: String,
                                               rows: [KNFeatureRow], activeIndex: Int = 0, p: CGFloat = 1.0) {
     beginKNStage(ctx, subtleGlow: true)
-    let ep = knEaseOut(Double(p))
-
-    knUnifiedAlpha(ctx, alpha: ep) {
-        knAurora(ctx, [KNSpan(title, font: "PingFangSC-Semibold", size: 36, color: KNTheme.white)], x: 44, y: 22)
+    let hp = knEaseOut(knClamp01(Double(p) / 0.22))
+    knAurora(ctx, [KNSpan(title, font: "PingFangSC-Semibold", size: 36, color: KNTheme.white)], x: 44, y: 22, align: .left, reveal: hp)
+    knUnifiedAlpha(ctx, alpha: hp) {
         knText(ctx, [KNSpan(subtitle, font: "PingFangSC-Regular", size: 17, color: KNTheme.muted)], x: 44, y: 70)
     }
 
-    // Left large evidence photo card (x=44..486, y=114..568)
     let pr = knRect(44, 114, 442, 454).integral
-    knUnifiedAlpha(ctx, alpha: ep) {
+    knUnifiedAlpha(ctx, alpha: max(0.35, hp)) {
         ctx.saveGState()
         ctx.addPath(knRoundedPath(pr, radius: 20)); ctx.clip()
-        knDrawCover(ctx, proofImg, in: pr, zoom: knLerp(1.02, 1.08, p), focusY: 0.45)
+        knDrawCover(ctx, proofImg, in: pr, zoom: knLerp(1.02, 1.11, p), focusY: 0.45)
         let vg = CGGradient(colorsSpace: knCSRGB, colors: [knRGBA(0,0,0,0), knRGBA(0,0,0,0.78)] as CFArray, locations: [0.58, 1.0])!
         ctx.drawLinearGradient(vg, start: CGPoint(x: pr.midX, y: pr.maxY), end: CGPoint(x: pr.midX, y: pr.minY), options: [])
         ctx.restoreGState()
         knStrokeCard(ctx, rect: pr, radius: 20, color: knRGBA(255,255,255,0.16), lw: 1.4)
 
-        // Top-left live/evidence pill
         let bp = knRect(62, 132, 196, 36).integral
         ctx.addPath(knRoundedPath(bp, radius: 18))
         ctx.setFillColor(knRGBA(8, 12, 18, 0.84)); ctx.fillPath()
@@ -3047,37 +3147,33 @@ public func drawL39_LeftPhotoRightFeatureList(_ ctx: CGContext, title: String, s
                         box: bp, x: bp.midX, align: .center)
     }
 
-    // Right 4 stacked feature rows (x=514..1036, y=114..568)
     let n = min(4, rows.count)
     let gap: CGFloat = 14
     let rh = (454 - gap * CGFloat(n - 1)) / CGFloat(n)
     for i in 0..<n {
         let row = rows[i]
         let isAct = (i == activeIndex)
-        let sp = knEaseOut(knClamp01((Double(p) - Double(i) * 0.11) / 0.44))
-        let a = max(0.32, Double(sp))
+        let sp = knEaseStage(knClamp01((Double(p) - 0.10 - Double(i) * 0.12) / 0.34))
+        let dx = (1.0 - sp) * 42.0 + (isAct ? -6.0 : 0.0)
         let ry = 114 + CGFloat(i) * (rh + gap)
-        let rr = knRect(514, ry, 522, rh).integral
+        let rr = knRect(514 + dx, ry, 522, rh).integral
 
-        knUnifiedAlpha(ctx, alpha: CGFloat(a)) {
+        knUnifiedAlpha(ctx, alpha: max(0.32, sp)) {
             if isAct {
                 knFillGrad(ctx, rect: rr, radius: 16, grad: KNTheme.gradEmeraldGlow, angle: 0)
-                knStrokeGradBorder(ctx, rect: rr, radius: 16, grad: KNTheme.gradAurora, lw: 1.6)
+                knStrokeGradBorder(ctx, rect: rr, radius: 16, grad: KNTheme.gradAurora, lw: 1.8)
             } else {
                 ctx.addPath(knRoundedPath(rr, radius: 16))
                 ctx.setFillColor(KNTheme.obsidianCard); ctx.fillPath()
                 knStrokeCard(ctx, rect: rr, radius: 16, color: knRGBA(255,255,255,0.10))
             }
-            // Left icon badge circle
-            let icr = knRect(534, ry + (rh - 52) * 0.5, 52, 52).integral
+            let icr = knRect(534 + dx, ry + (rh - 52) * 0.5, 52, 52).integral
             ctx.addEllipse(in: icr)
-            ctx.setFillColor(row.accent.copy(alpha: isAct ? 0.24 : 0.14)!); ctx.fillPath()
+            ctx.setFillColor(row.accent.copy(alpha: isAct ? 0.28 : 0.14)!); ctx.fillPath()
             drawKNIcon(ctx, kind: row.icon, cx: icr.midX, cyTop: ry + rh * 0.5, size: 26, color: row.accent, lw: 2.2)
 
-            knText(ctx, [KNSpan(row.title, font: "PingFangSC-Semibold", size: 21, color: KNTheme.white)],
-                   x: 604, y: ry + 18)
-            knText(ctx, [KNSpan(row.desc, font: "PingFangSC-Regular", size: 16, color: isAct ? KNTheme.white : KNTheme.silver)],
-                   x: 604, y: ry + 50)
+            knText(ctx, [KNSpan(row.title, font: "PingFangSC-Semibold", size: 21, color: KNTheme.white)], x: 604 + dx, y: ry + 18)
+            knText(ctx, [KNSpan(row.desc, font: "PingFangSC-Regular", size: 16, color: isAct ? KNTheme.white : KNTheme.silver)], x: 604 + dx, y: ry + 50)
         }
     }
 }
@@ -3097,9 +3193,9 @@ public struct KNPartnerCard {
 public func drawL40_PartnerShowcaseRow(_ ctx: CGContext, title: String, subtitle: String,
                                        cards: [KNPartnerCard], footerNote: String, p: CGFloat = 1.0) {
     beginKNStage(ctx, subtleGlow: true)
-    let ep = knEaseOut(Double(p))
-    knUnifiedAlpha(ctx, alpha: ep) {
-        knAurora(ctx, [KNSpan(title, font: "PingFangSC-Semibold", size: 38, color: KNTheme.white)], x: 44, y: 22)
+    let hp = knEaseOut(knClamp01(Double(p) / 0.25))
+    knAurora(ctx, [KNSpan(title, font: "PingFangSC-Semibold", size: 38, color: KNTheme.white)], x: 44, y: 22, align: .left, reveal: hp)
+    knUnifiedAlpha(ctx, alpha: hp) {
         knText(ctx, [KNSpan(subtitle, font: "PingFangSC-Regular", size: 17, color: KNTheme.muted)], x: 44, y: 72)
     }
 
@@ -3108,43 +3204,62 @@ public func drawL40_PartnerShowcaseRow(_ ctx: CGContext, title: String, subtitle
     let cw = (KN_W - 88 - gap * CGFloat(n - 1)) / CGFloat(n)
     let cy: CGFloat = 118, ch: CGFloat = 412
 
+    let darkHeaderGrad = CGGradient(
+        colorsSpace: knCSRGB,
+        colors: [knRGBA(24, 34, 52, 0.98), knRGBA(14, 20, 32, 0.98)] as CFArray,
+        locations: [0.0, 1.0]
+    )!
+
     for i in 0..<n {
         let c = cards[i]
-        let sp = knEaseOut(knClamp01((Double(p) - Double(i) * 0.12) / 0.46))
+        let sp = knEaseStage(knClamp01((Double(p) - 0.10 - Double(i) * 0.18) / 0.42))
         let a = max(0.32, Double(sp))
+        let dy = (1.0 - sp) * 42.0
         let x = 44 + CGFloat(i) * (cw + gap)
-        let r = knRect(x, cy, cw, ch).integral
+        let r = knRect(x, cy + dy, cw, ch).integral
 
         knUnifiedAlpha(ctx, alpha: CGFloat(a)) {
             ctx.addPath(knRoundedPath(r, radius: 16))
-            ctx.setFillColor(KNTheme.charcoal); ctx.fillPath()
-            knStrokeCard(ctx, rect: r, radius: 16, color: c.isHighlight ? KNTheme.mint : knRGBA(255,255,255,0.12), lw: c.isHighlight ? 1.6 : 1.1)
+            ctx.setFillColor(c.isHighlight ? knRGBA(14, 24, 34, 0.98) : KNTheme.obsidianCard); ctx.fillPath()
+            if c.isHighlight {
+                knStrokeGradBorder(ctx, rect: r, radius: 16, grad: KNTheme.gradAurora, lw: 1.8)
+            } else {
+                knStrokeCard(ctx, rect: r, radius: 16, color: knRGBA(255,255,255,0.13), lw: 1.2)
+            }
 
-            // Top colored header band
-            let hr = knRect(x, cy, cw, 54).integral
+            // Keynote-authentic header band: Hero card = Aurora Mint->Cobalt; Supporting cards = Obsidian Glass + 3px Aurora top hairline!
+            let hr = knRect(x, cy + dy, cw, 54).integral
             ctx.saveGState()
             ctx.addPath(knRoundedPath(r, radius: 16)); ctx.clip()
-            knFillGrad(ctx, rect: hr, radius: 0, grad: c.isHighlight ? KNTheme.gradAurora : KNTheme.gradPillBlue, angle: 0)
+            if c.isHighlight {
+                knFillGrad(ctx, rect: hr, radius: 0, grad: KNTheme.gradAurora, angle: 0)
+            } else {
+                knFillGrad(ctx, rect: hr, radius: 0, grad: darkHeaderGrad, angle: 90)
+                knFillGrad(ctx, rect: knRect(x, cy + dy, cw, 3.5), radius: 0, grad: KNTheme.gradAurora, angle: 0)
+                ctx.setFillColor(knRGBA(255,255,255,0.08))
+                ctx.fill(knRect(x, cy + dy + 53, cw, 1.0))
+            }
             ctx.restoreGState()
-            knCenteredInBox(ctx, [KNSpan(c.badge, font: "PingFangSC-Semibold", size: 18, color: c.isHighlight ? KNTheme.inkDark : KNTheme.white)],
+            knCenteredInBox(ctx, [KNSpan(c.badge, font: "PingFangSC-Semibold", size: 18,
+                                         color: c.isHighlight ? KNTheme.inkDark : KNTheme.cyan)],
                             box: hr, x: hr.midX, align: .center)
 
-            // Middle real photo
-            let pr = knRect(x + 10, cy + 64, cw - 20, 232).integral
+            // Middle real photo with continuous Ken Burns zoom
+            let pr = knRect(x + 10, cy + dy + 64, cw - 20, 232).integral
             ctx.saveGState()
             ctx.addPath(knRoundedPath(pr, radius: 10)); ctx.clip()
-            knDrawCover(ctx, c.img, in: pr, zoom: knLerp(1.02, 1.07, p), focusY: 0.45)
+            knDrawCover(ctx, c.img, in: pr, zoom: knLerp(1.02, 1.10, p), focusY: 0.45)
             ctx.restoreGState()
 
             // Bottom title & key metric
             knText(ctx, [KNSpan(c.title, font: "PingFangSC-Semibold", size: 21, color: KNTheme.white)],
-                   x: x + 16, y: cy + 312)
+                   x: x + 16, y: cy + dy + 312)
             knText(ctx, [KNSpan(c.stat, font: "PingFangSC-Medium", size: 16, color: c.isHighlight ? KNTheme.mint : KNTheme.silver)],
-                   x: x + 16, y: cy + 350)
+                   x: x + 16, y: cy + dy + 350)
         }
     }
 
-    knUnifiedAlpha(ctx, alpha: ep) {
+    knUnifiedAlpha(ctx, alpha: hp) {
         knText(ctx, [KNSpan(footerNote, font: "PingFangSC-Regular", size: 17, color: KNTheme.muted)], x: 44, y: 554)
     }
 }
@@ -3164,13 +3279,12 @@ public func drawL41_SixStepNumberedGrid(_ ctx: CGContext, title: String, subtitl
                                         steps: [KNSixStepItem], highlightIndices: Set<Int> = [2, 5],
                                         footerRule: String, p: CGFloat = 1.0) {
     beginKNStage(ctx, subtleGlow: true)
-    let ep = knEaseOut(Double(p))
-    knUnifiedAlpha(ctx, alpha: ep) {
-        knAurora(ctx, [KNSpan(title, font: "PingFangSC-Semibold", size: 36, color: KNTheme.white)], x: 44, y: 22)
+    let hp = knEaseOut(knClamp01(Double(p) / 0.22))
+    knAurora(ctx, [KNSpan(title, font: "PingFangSC-Semibold", size: 36, color: KNTheme.white)], x: 44, y: 22, align: .left, reveal: hp)
+    knUnifiedAlpha(ctx, alpha: hp) {
         knText(ctx, [KNSpan(subtitle, font: "PingFangSC-Regular", size: 17, color: KNTheme.muted)], x: 44, y: 70)
     }
 
-    // 3x2 ultra-readable mobile-friendly numbered workflow grid (x=44..1036, y=114..518)
     let cols = 3
     let gapX: CGFloat = 18, gapY: CGFloat = 18
     let cw = (KN_W - 88 - gapX * 2) / 3.0
@@ -3180,54 +3294,40 @@ public func drawL41_SixStepNumberedGrid(_ ctx: CGContext, title: String, subtitl
         let st = steps[i]
         let c = i % cols, rIdx = i / cols
         let isHi = highlightIndices.contains(i)
-        let sp = knEaseOut(knClamp01((Double(p) - Double(i) * 0.08) / 0.42))
-        let a = max(0.32, Double(sp))
+        let sp = knEaseStage(knClamp01((Double(p) - 0.08 - Double(i) * 0.10) / 0.32))
+        let dy = (1.0 - sp) * 34.0 + (isHi ? -3.0 : 0.0)
         let x = 44 + CGFloat(c) * (cw + gapX)
-        let y = 114 + CGFloat(rIdx) * (ch + gapY)
+        let y = 114 + CGFloat(rIdx) * (ch + gapY) + dy
         let r = knRect(x, y, cw, ch).integral
 
-        knUnifiedAlpha(ctx, alpha: CGFloat(a)) {
+        knUnifiedAlpha(ctx, alpha: max(0.32, sp)) {
             if isHi {
                 knFillGrad(ctx, rect: r, radius: 16, grad: KNTheme.gradEmeraldGlow, angle: 135)
-                knStrokeGradBorder(ctx, rect: r, radius: 16, grad: KNTheme.gradAurora, lw: 1.6)
+                knStrokeGradBorder(ctx, rect: r, radius: 16, grad: KNTheme.gradAurora, lw: 1.8)
             } else {
                 ctx.addPath(knRoundedPath(r, radius: 16))
                 ctx.setFillColor(KNTheme.obsidianCard); ctx.fillPath()
                 knStrokeCard(ctx, rect: r, radius: 16, color: knRGBA(255,255,255,0.11))
             }
 
-            // Number pill + title row
             let nr = knRect(x + 18, y + 18, 44, 30).integral
             ctx.addPath(knRoundedPath(nr, radius: 8))
             ctx.setFillColor(isHi ? KNTheme.mint : knRGBA(17, 137, 230, 0.25)); ctx.fillPath()
             knCenteredInBox(ctx, [KNSpan(st.num, font: "HelveticaNeue-Bold", size: 16, color: isHi ? KNTheme.inkDark : KNTheme.cyan)],
                             box: nr, x: nr.midX, align: .center)
+            knText(ctx, [KNSpan(st.title, font: "PingFangSC-Semibold", size: 24, color: KNTheme.white)], x: x + 74, y: y + 16)
+            ctx.setFillColor(knRGBA(255,255,255,0.08)); ctx.fill(knRect(x + 18, y + 64, cw - 36, 1.0))
+            knText(ctx, [KNSpan("· " + st.sub1, font: "PingFangSC-Medium", size: 17, color: isHi ? KNTheme.white : KNTheme.silver)], x: x + 18, y: y + 84)
+            knText(ctx, [KNSpan("· " + st.sub2, font: "PingFangSC-Regular", size: 16, color: KNTheme.muted)], x: x + 18, y: y + 122)
 
-            knText(ctx, [KNSpan(st.title, font: "PingFangSC-Semibold", size: 24, color: KNTheme.white)],
-                   x: x + 74, y: y + 16)
-
-            // Hairline divider
-            ctx.setFillColor(knRGBA(255,255,255,0.08))
-            ctx.fill(knRect(x + 18, y + 64, cw - 36, 1.0))
-
-            knText(ctx, [KNSpan("· " + st.sub1, font: "PingFangSC-Medium", size: 17, color: isHi ? KNTheme.white : KNTheme.silver)],
-                   x: x + 18, y: y + 84)
-            knText(ctx, [KNSpan("· " + st.sub2, font: "PingFangSC-Regular", size: 16, color: KNTheme.muted)],
-                   x: x + 18, y: y + 122)
-
-            // Flow connector arrow to next step in same row
             if c < 2 {
-                let ax = x + cw + 4
-                let ay = knY(y + ch * 0.5)
                 knText(ctx, [KNSpan("→", font: "HelveticaNeue-Medium", size: 18, color: knRGBA(57, 255, 176, 0.55))],
-                       x: ax + 5, y: y + ch * 0.5 - 12, align: .center)
-                _ = ay
+                       x: x + cw + 9, y: y + ch * 0.5 - 12, align: .center)
             }
         }
     }
 
-    // Bottom crisp rule summary
-    knUnifiedAlpha(ctx, alpha: ep) {
+    knUnifiedAlpha(ctx, alpha: hp) {
         knText(ctx, [KNSpan(footerRule, font: "PingFangSC-Semibold", size: 19, color: KNTheme.mint)],
                x: KN_W * 0.5, y: 544, align: .center)
     }
@@ -3238,46 +3338,44 @@ public func drawL42_MinimalEquationQuote(_ ctx: CGContext, eyebrow: String,
                                          leftTerm: String, operatorSym: String, rightTerm: String,
                                          subPunchline: String, bullets: [String], p: CGFloat = 1.0) {
     beginKNStage(ctx, subtleGlow: false)
-    let ep = knEaseOut(Double(p))
-
-    // Ultra-subtle ambient center glow
+    let hp = knEaseOut(knClamp01(Double(p) / 0.22))
     let g = CGGradient(colorsSpace: knCSRGB,
-                       colors: [knRGBA(57, 255, 176, 0.11 * ep), knRGBA(17, 137, 230, 0.06 * ep), knRGBA(0,0,0,0)] as CFArray,
+                       colors: [knRGBA(57, 255, 176, 0.12 * hp), knRGBA(17, 137, 230, 0.06 * hp), knRGBA(0,0,0,0)] as CFArray,
                        locations: [0.0, 0.5, 1.0])!
     ctx.drawRadialGradient(g, startCenter: CGPoint(x: KN_W * 0.5, y: knY(220)), startRadius: 0,
                            endCenter: CGPoint(x: KN_W * 0.5, y: knY(220)), endRadius: 420, options: [])
 
-    knUnifiedAlpha(ctx, alpha: ep) {
+    knUnifiedAlpha(ctx, alpha: hp) {
         knText(ctx, [KNSpan(eyebrow, font: "PingFangSC-Ultralight", size: 24, color: KNTheme.muted, track: 2.5)],
                x: KN_W * 0.5, y: 66, align: .center)
     }
 
-    // Giant centered equation / contrast thesis (A ≠ B or dual-line contrast)
-    let spEq = knEaseBackOut(knClamp01((Double(p) - 0.10) / 0.48))
-    knUnifiedAlpha(ctx, alpha: CGFloat(max(0.32, knClamp01(Double(spEq))))) {
+    let spEq = knEaseBackOut(knClamp01((Double(p) - 0.08) / 0.34))
+    let cEq = CGFloat(knClamp01(Double(spEq)))
+    knUnifiedAlpha(ctx, alpha: max(0.32, cEq)) {
         let spans = [
             KNSpan(leftTerm + "  ", font: "PingFangSC-Ultralight", size: 70, color: KNTheme.silver),
             KNSpan(operatorSym, font: "HelveticaNeue-Bold", size: 74, color: KNTheme.coral),
             KNSpan("  " + rightTerm, font: "PingFangSC-Semibold", size: 70, color: KNTheme.white)
         ]
-        knText(ctx, spans, x: KN_W * 0.5, y: 146, align: .center)
-
+        knText(ctx, spans, x: KN_W * 0.5, y: 146 + (1.0 - cEq) * 28, align: .center)
+    }
+    let spSub = knEaseStage(knClamp01((Double(p) - 0.26) / 0.28))
+    knUnifiedAlpha(ctx, alpha: max(0.28, spSub)) {
         knAurora(ctx, [KNSpan(subPunchline, font: "PingFangSC-Semibold", size: 32, color: KNTheme.white, track: 1.5)],
-                 x: KN_W * 0.5, y: 254, align: .center)
+                 x: KN_W * 0.5, y: 254 + (1.0 - spSub) * 16, align: .center, reveal: max(0.25, spSub))
     }
 
-    // Crisp hairline divider
-    let lw = (KN_W - 220) * ep
-    knFillGrad(ctx, rect: knRect((KN_W - lw) * 0.5, 326, max(2, lw), 1.8), radius: 1, grad: KNTheme.gradAurora, angle: 0)
+    let lw = (KN_W - 220) * knEaseStage(knClamp01((Double(p) - 0.32) / 0.26))
+    knFillGrad(ctx, rect: knRect((KN_W - lw) * 0.5, 326, max(2, lw), 2.0), radius: 1, grad: KNTheme.gradAurora, angle: 0)
 
-    // 3 frameless concise logic bullets below
     for (i, b) in bullets.prefix(3).enumerated() {
-        let sp = knEaseOut(knClamp01((Double(p) - 0.28 - Double(i) * 0.12) / 0.42))
-        knUnifiedAlpha(ctx, alpha: CGFloat(max(0.28, Double(sp)))) {
+        let sp = knEaseStage(knClamp01((Double(p) - 0.42 - Double(i) * 0.14) / 0.30))
+        knUnifiedAlpha(ctx, alpha: max(0.25, sp)) {
             knText(ctx, [
                 KNSpan("0\(i + 1)  ", font: "HelveticaNeue-LightItalic", size: 22, color: KNTheme.mint),
                 KNSpan(b, font: "PingFangSC-Regular", size: 22, color: KNTheme.silver)
-            ], x: 146, y: 364 + CGFloat(i) * 58)
+            ], x: 146 - (1.0 - sp) * 24, y: 364 + CGFloat(i) * 58)
         }
     }
 }
