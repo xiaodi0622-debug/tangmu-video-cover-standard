@@ -2278,3 +2278,1006 @@ public func drawModeA_L17_PinCallout(_ ctx: CGContext, tag: String, hostImg: CGI
     drawModeASubtitle(ctx, raw: subtitle, yTop: 1488)
     drawModeABottomIPDock(ctx)
 }
+
+
+// ============================================================================
+// Tang Mu (影智 XBOT) Keynote Card Library — v7.0 Expansion (+12 New Layouts: L31–L42)
+// Mined directly from Tang Mu's 3 official Keynote decks (185 slides total):
+//   L31: ThreeColorOrbs          (洛可可 #20 — 具身机器人落地的三大场景：三色发光大圆球矩阵)
+//   L32: ThreeRingDataFlywheel   (洛可可 #27 / 影智 #20 — 三环串联循环数据飞轮)
+//   L33: ThreeYearScaleJump      (洛可可 #31 — 2024 / 2025 / 2026 三档巨字跃迁呼吸幕)
+//   L34: FourGenCostLadder       (产品分享 #19 / 洛可可 #26 — 四代硬件迭代降本阶梯卡)
+//   L35: HardwareFourQuadrant    (影智 #23 / #47 — 硬件四象限全包能力拆解)
+//   L36: PhoneUIAndDualPanel     (产品分享 #10 / 洛可可 #12 — 手机/App样机 + 右双栏系统能力)
+//   L37: BrainThreeOrbToForms    (洛可可 #14 / 影智 #56 — 三色大脑圆球 → 四形态分叉映射)
+//   L38: PastVsNowCleanSplit     (洛可可 #21 — 过去 vs 现在极简光束无框对照)
+//   L39: LeftPhotoRightFeatureList (影智 #15 / #21 — 左大图实证 + 右四条微光图标精讲)
+//   L40: PartnerShowcaseRow      (影智 #38 / #44 / #51 — 多列带眉标基地/生态/合作品牌卡片墙)
+//   L41: SixStepNumberedGrid     (影智 #05 / 产品分享 #16 — 6步编号递进工作流网格)
+//   L42: MinimalEquationQuote    (产品分享 #48 / #50 / #53 — 认知不等式/对仗双行金句 + 逻辑要点)
+// ============================================================================
+
+// MARK: - L31: ThreeColorOrbs (洛可可 #20 — 三色发光大圆球矩阵)
+public struct KNColorOrb {
+    public let cn: String
+    public let en: String
+    public let colorTop: CGColor
+    public let colorBot: CGColor
+    public let desc: String
+    public let pill: String
+    public init(cn: String, en: String, colorTop: CGColor, colorBot: CGColor, desc: String, pill: String) {
+        self.cn = cn; self.en = en; self.colorTop = colorTop; self.colorBot = colorBot; self.desc = desc; self.pill = pill
+    }
+}
+
+public func drawL31_ThreeColorOrbs(_ ctx: CGContext, title: String, subtitle: String?,
+                                   orbs: [KNColorOrb], p: CGFloat = 1.0) {
+    beginKNStage(ctx, subtleGlow: true)
+    let ep = knEaseOut(Double(p))
+    knUnifiedAlpha(ctx, alpha: ep) {
+        knAurora(ctx, [KNSpan(title, font: "PingFangSC-Semibold", size: 40, color: KNTheme.white)],
+                 x: KN_W * 0.5, y: 28, align: .center)
+        if let sub = subtitle {
+            knText(ctx, [KNSpan(sub, font: "PingFangSC-Regular", size: 18, color: KNTheme.muted)],
+                   x: KN_W * 0.5, y: 80, align: .center)
+        }
+    }
+
+    let n = min(3, orbs.count)
+    let centersX: [CGFloat] = n == 3 ? [210, 540, 870] : [330, 750]
+    let orbDia: CGFloat = 216
+    let orbCyTop: CGFloat = 248
+
+    for i in 0..<n {
+        let o = orbs[i]
+        let sp = knEaseBackOut(knClamp01((Double(p) - Double(i) * 0.14) / 0.52))
+        let a = max(0.32, knClamp01(Double(sp)))
+        let cx = centersX[i]
+        let sc = knLerp(0.86, 1.0, CGFloat(knClamp01(Double(sp))))
+        let dia = orbDia * sc
+        let r = CGRect(x: cx - dia * 0.5, y: knY(orbCyTop + dia * 0.5), width: dia, height: dia).integral
+
+        knUnifiedAlpha(ctx, alpha: CGFloat(a)) {
+            // Soft outer halo behind orb
+            let haloGrad = CGGradient(colorsSpace: knCSRGB,
+                                      colors: [o.colorTop.copy(alpha: 0.28)!, knRGBA(0,0,0,0)] as CFArray,
+                                      locations: [0.0, 1.0])!
+            ctx.drawRadialGradient(haloGrad,
+                                   startCenter: CGPoint(x: cx, y: knY(orbCyTop)), startRadius: 0,
+                                   endCenter: CGPoint(x: cx, y: knY(orbCyTop)), endRadius: dia * 0.78, options: [])
+
+            // Crisp gradient orb fill
+            ctx.saveGState()
+            ctx.addEllipse(in: r); ctx.clip()
+            let g = CGGradient(colorsSpace: knCSRGB, colors: [o.colorTop, o.colorBot] as CFArray, locations: [0.0, 1.0])!
+            ctx.drawLinearGradient(g,
+                                   start: CGPoint(x: r.minX, y: r.maxY),
+                                   end: CGPoint(x: r.maxX, y: r.minY), options: [])
+            // Subtle specular rim highlight at top
+            let spec = CGGradient(colorsSpace: knCSRGB,
+                                  colors: [knRGBA(255,255,255,0.22), knRGBA(255,255,255,0.0)] as CFArray,
+                                  locations: [0.0, 1.0])!
+            ctx.drawRadialGradient(spec,
+                                   startCenter: CGPoint(x: cx - dia*0.18, y: knY(orbCyTop - dia*0.24)), startRadius: 0,
+                                   endCenter: CGPoint(x: cx - dia*0.18, y: knY(orbCyTop - dia*0.24)), endRadius: dia*0.58, options: [])
+            ctx.restoreGState()
+
+            // CN + EN centered inside orb
+            knText(ctx, [KNSpan(o.cn, font: "PingFangSC-Semibold", size: 46, color: KNTheme.white)],
+                   x: cx, y: orbCyTop - 36, align: .center)
+            knText(ctx, [KNSpan(o.en, font: "HelveticaNeue-Medium", size: 15, color: knRGBA(255,255,255,0.88), track: 2.2)],
+                   x: cx, y: orbCyTop + 26, align: .center)
+
+            // Description below orb
+            knText(ctx, [KNSpan(o.desc, font: "PingFangSC-Medium", size: 18, color: KNTheme.silver)],
+                   x: cx, y: 392, align: .center)
+
+            // Bottom high-contrast dark capsule tag
+            let pr = knRect(cx - 122, 444, 244, 46).integral
+            ctx.addPath(knRoundedPath(pr, radius: 23))
+            ctx.setFillColor(knRGBA(18, 24, 34, 0.94)); ctx.fillPath()
+            knStrokeCard(ctx, rect: pr, radius: 23, color: o.colorTop.copy(alpha: 0.55)!, lw: 1.4)
+            knCenteredInBox(ctx, [KNSpan(o.pill, font: "PingFangSC-Semibold", size: 17, color: KNTheme.white)],
+                            box: pr, x: cx, align: .center)
+        }
+    }
+
+    // Subtle connecting baseline bar
+    ctx.setFillColor(knRGBA(255,255,255,0.08))
+    ctx.fill(knRect(110, 536, KN_W - 220, 1.5))
+    knText(ctx, [KNSpan("从高频消费切入，沿商业复利验证，最终穿透工业级通用能力", font: "PingFangSC-Regular", size: 17, color: KNTheme.muted)],
+           x: KN_W * 0.5, y: 552, align: .center)
+}
+
+// MARK: - L32: ThreeRingDataFlywheel (洛可可 #27 / 影智 #20 — 三环串联循环数据飞轮)
+public struct KNFlywheelRing {
+    public let stageTag: String
+    public let stageTitle: String
+    public let ringTitle: String
+    public let ringSub: String
+    public let metric: String
+    public let metricLabel: String
+    public let color: CGColor
+    public init(stageTag: String, stageTitle: String, ringTitle: String, ringSub: String,
+                metric: String, metricLabel: String, color: CGColor) {
+        self.stageTag = stageTag; self.stageTitle = stageTitle; self.ringTitle = ringTitle; self.ringSub = ringSub
+        self.metric = metric; self.metricLabel = metricLabel; self.color = color
+    }
+}
+
+public func drawL32_ThreeRingDataFlywheel(_ ctx: CGContext, title: String, subtitle: String,
+                                          rings: [KNFlywheelRing], footerQuote: String,
+                                          p: CGFloat = 1.0, rotPhase: CGFloat = 0.0) {
+    beginKNStage(ctx, subtleGlow: true)
+    let ep = knEaseOut(Double(p))
+    knUnifiedAlpha(ctx, alpha: ep) {
+        knAurora(ctx, [KNSpan(title, font: "PingFangSC-Semibold", size: 36, color: KNTheme.white)], x: 48, y: 26)
+        knText(ctx, [KNSpan(subtitle, font: "PingFangSC-Regular", size: 18, color: KNTheme.muted)], x: 48, y: 74)
+    }
+
+    let n = min(3, rings.count)
+    let cxs: [CGFloat] = [205, 540, 875]
+    let cyTop: CGFloat = 312
+    let rad: CGFloat = 104
+
+    // Connecting glowing curved arrows between rings (top forward + bottom return feedback)
+    ctx.saveGState()
+    for i in 0..<(n - 1) {
+        let x1 = cxs[i] + rad - 6
+        let x2 = cxs[i + 1] - rad + 6
+        let midX = (x1 + x2) * 0.5
+        let path = CGMutablePath()
+        path.move(to: CGPoint(x: x1, y: knY(cyTop - 44)))
+        path.addQuadCurve(to: CGPoint(x: x2, y: knY(cyTop - 44)),
+                          control: CGPoint(x: midX, y: knY(cyTop - 82)))
+        ctx.addPath(path)
+        ctx.setStrokeColor(knRGBA(57, 255, 176, 0.58 * ep))
+        ctx.setLineWidth(2.4); ctx.setLineCap(.round); ctx.strokePath()
+        // Arrowhead
+        let ap = CGMutablePath()
+        ap.move(to: CGPoint(x: x2 - 9, y: knY(cyTop - 52)))
+        ap.addLine(to: CGPoint(x: x2 + 2, y: knY(cyTop - 44)))
+        ap.addLine(to: CGPoint(x: x2 - 8, y: knY(cyTop - 36)))
+        ctx.addPath(ap); ctx.strokePath()
+    }
+    // Bottom return loop arrow (Ring 3 -> Ring 1)
+    let retPath = CGMutablePath()
+    retPath.move(to: CGPoint(x: cxs[n - 1] - 32, y: knY(cyTop + rad + 26)))
+    retPath.addQuadCurve(to: CGPoint(x: cxs[0] + 32, y: knY(cyTop + rad + 26)),
+                         control: CGPoint(x: KN_W * 0.5, y: knY(cyTop + rad + 84)))
+    ctx.addPath(retPath)
+    ctx.setStrokeColor(knRGBA(17, 137, 230, 0.42 * ep))
+    ctx.setLineWidth(2.0); ctx.setLineDash(phase: rotPhase * 22, lengths: [7, 6]); ctx.strokePath()
+    ctx.restoreGState()
+
+    for i in 0..<n {
+        let rg = rings[i]
+        let sp = knEaseOut(knClamp01((Double(p) - Double(i) * 0.16) / 0.52))
+        let a = max(0.32, Double(sp))
+        let cx = cxs[i]
+
+        knUnifiedAlpha(ctx, alpha: CGFloat(a)) {
+            // Stage header above ring
+            knText(ctx, [
+                KNSpan(rg.stageTag + "  ", font: "HelveticaNeue-Bold", size: 15, color: rg.color, track: 1.5),
+                KNSpan(rg.stageTitle, font: "PingFangSC-Semibold", size: 18, color: KNTheme.white)
+            ], x: cx, y: 146, align: .center)
+
+            // Outer soft ring glow
+            let gGlow = CGGradient(colorsSpace: knCSRGB,
+                                   colors: [rg.color.copy(alpha: 0.22)!, knRGBA(0,0,0,0)] as CFArray,
+                                   locations: [0.0, 1.0])!
+            ctx.drawRadialGradient(gGlow,
+                                   startCenter: CGPoint(x: cx, y: knY(cyTop)), startRadius: 0,
+                                   endCenter: CGPoint(x: cx, y: knY(cyTop)), endRadius: rad * 1.32, options: [])
+
+            // Dark ring interior + crisp glowing stroke + animated orbit arc
+            let rr = CGRect(x: cx - rad, y: knY(cyTop + rad), width: rad * 2, height: rad * 2).integral
+            ctx.addEllipse(in: rr)
+            ctx.setFillColor(knRGBA(10, 14, 22, 0.92)); ctx.fillPath()
+            ctx.addEllipse(in: rr)
+            ctx.setStrokeColor(rg.color.copy(alpha: 0.36)!); ctx.setLineWidth(2.2); ctx.strokePath()
+
+            // Bright rotating highlight arc on ring
+            ctx.saveGState()
+            let startAng = CGFloat.pi * 0.5 - rotPhase * 2.0 * .pi + CGFloat(i) * 1.1
+            ctx.addArc(center: CGPoint(x: cx, y: knY(cyTop)), radius: rad,
+                       startAngle: startAng, endAngle: startAng + CGFloat.pi * 0.72, clockwise: false)
+            ctx.setStrokeColor(rg.color); ctx.setLineWidth(4.5); ctx.setLineCap(.round); ctx.strokePath()
+            ctx.restoreGState()
+
+            // Ring center text
+            knText(ctx, [KNSpan(rg.ringTitle, font: "PingFangSC-Semibold", size: 24, color: KNTheme.white)],
+                   x: cx, y: cyTop - 32, align: .center)
+            knText(ctx, [KNSpan(rg.ringSub, font: "PingFangSC-Regular", size: 16, color: KNTheme.silver)],
+                   x: cx, y: cyTop + 4, align: .center)
+
+            // Hero metric below ring
+            knText(ctx, [KNSpan(rg.metric, font: "DINCondensed-Bold", size: 46, color: rg.color)],
+                   x: cx, y: 454, align: .center)
+            knText(ctx, [KNSpan(rg.metricLabel, font: "PingFangSC-Regular", size: 16, color: KNTheme.silver)],
+                   x: cx, y: 504, align: .center)
+        }
+    }
+
+    knText(ctx, [KNSpan(footerQuote, font: "PingFangSC-Semibold", size: 20, color: KNTheme.white)],
+           x: 48, y: 554)
+}
+
+// MARK: - L33: ThreeYearScaleJump (洛可可 #31 — 三档年代巨字跃迁呼吸幕)
+public struct KNYearJumpItem {
+    public let year: String
+    public let label: String
+    public let scale: CGFloat     // e.g., 1.0, 0.62, 1.48
+    public let isAuroraHero: Bool
+    public init(year: String, label: String, scale: CGFloat, isAuroraHero: Bool = false) {
+        self.year = year; self.label = label; self.scale = scale; self.isAuroraHero = isAuroraHero
+    }
+}
+
+public func drawL33_ThreeYearScaleJump(_ ctx: CGContext, eyebrow: String,
+                                       items: [KNYearJumpItem], bottomTakeaway: String?,
+                                       p: CGFloat = 1.0) {
+    beginKNStage(ctx, subtleGlow: false)
+    let ep = knEaseOut(Double(p))
+
+    // Very subtle radial cobalt glow behind the right hero year
+    let gHero = CGGradient(colorsSpace: knCSRGB,
+                           colors: [knRGBA(17, 137, 230, 0.16 * ep), knRGBA(57, 255, 176, 0.06 * ep), knRGBA(0,0,0,0)] as CFArray,
+                           locations: [0.0, 0.45, 1.0])!
+    ctx.drawRadialGradient(gHero, startCenter: CGPoint(x: 810, y: knY(290)), startRadius: 0,
+                           endCenter: CGPoint(x: 810, y: knY(290)), endRadius: 340, options: [])
+
+    knUnifiedAlpha(ctx, alpha: ep) {
+        knText(ctx, [KNSpan(eyebrow, font: "PingFangSC-Ultralight", size: 26, color: KNTheme.silver, track: 3.0)],
+               x: KN_W * 0.5, y: 68, align: .center)
+    }
+
+    let n = min(3, items.count)
+    let xs: [CGFloat] = [218, 466, 804]
+    let baseFontSize: CGFloat = 104
+
+    for i in 0..<n {
+        let it = items[i]
+        let sp = knEaseBackOut(knClamp01((Double(p) - Double(i) * 0.18) / 0.50))
+        let a = max(0.28, knClamp01(Double(sp)))
+        let fs = baseFontSize * it.scale
+        let cx = xs[i]
+        let baselineYTop: CGFloat = 312
+        let yTop = baselineYTop - fs * 0.72 + (1.0 - CGFloat(knClamp01(Double(sp)))) * 18
+
+        knUnifiedAlpha(ctx, alpha: CGFloat(a)) {
+            if it.isAuroraHero {
+                knAurora(ctx, [KNSpan(it.year, font: "HelveticaNeue-Bold", size: fs, color: KNTheme.white, track: -2.0)],
+                         x: cx, y: yTop, align: .center)
+            } else {
+                let col = it.scale < 0.8 ? KNTheme.muted : KNTheme.white
+                knText(ctx, [KNSpan(it.year, font: "HelveticaNeue-Bold", size: fs, color: col, track: -1.5)],
+                       x: cx, y: yTop, align: .center)
+            }
+            knText(ctx, [KNSpan(it.label, font: it.isAuroraHero ? "PingFangSC-Semibold" : "PingFangSC-Regular",
+                                size: it.isAuroraHero ? 24 : 20,
+                                color: it.isAuroraHero ? KNTheme.mint : KNTheme.silver)],
+                   x: cx, y: 368, align: .center)
+        }
+    }
+
+    // Minimalist horizontal progress beam beneath the three years
+    let lineW = (KN_W - 180) * ep
+    knFillGrad(ctx, rect: knRect(90, 442, max(2, lineW), 2.5), radius: 1, grad: KNTheme.gradAurora, angle: 0)
+
+    if let bt = bottomTakeaway {
+        knUnifiedAlpha(ctx, alpha: knEaseOut(knClamp01((Double(p) - 0.35) / 0.45))) {
+            knText(ctx, [KNSpan(bt, font: "PingFangSC-Ultralight", size: 30, color: KNTheme.white, track: 1.5)],
+                   x: KN_W * 0.5, y: 486, align: .center)
+        }
+    }
+}
+
+// MARK: - L34: FourGenCostLadder (产品分享 #19 / 洛可可 #26 — 四代硬件迭代降本阶梯卡)
+public struct KNGenCard {
+    public let name: String
+    public let priceTag: String
+    public let subSpec: String
+    public let img: CGImage?
+    public let isHeroLatest: Bool
+    public init(name: String, priceTag: String, subSpec: String, img: CGImage?, isHeroLatest: Bool = false) {
+        self.name = name; self.priceTag = priceTag; self.subSpec = subSpec; self.img = img; self.isHeroLatest = isHeroLatest
+    }
+}
+
+public func drawL34_FourGenCostLadder(_ ctx: CGContext, title: String, subtitle: String,
+                                      gens: [KNGenCard], trendBadge: String, p: CGFloat = 1.0) {
+    beginKNStage(ctx, subtleGlow: true)
+    let ep = knEaseOut(Double(p))
+    knUnifiedAlpha(ctx, alpha: ep) {
+        knAurora(ctx, [KNSpan(title, font: "PingFangSC-Semibold", size: 38, color: KNTheme.white)], x: 44, y: 24)
+        knText(ctx, [KNSpan(subtitle, font: "PingFangSC-Regular", size: 18, color: KNTheme.muted)], x: 44, y: 74)
+    }
+
+    let n = min(4, gens.count)
+    let gap: CGFloat = 18
+    let cw = (KN_W - 88 - gap * CGFloat(n - 1)) / CGFloat(n)
+    let cardTop: CGFloat = 124
+    let cardH: CGFloat = 358
+
+    for i in 0..<n {
+        let g = gens[i]
+        let sp = knEaseOut(knClamp01((Double(p) - Double(i) * 0.12) / 0.48))
+        let a = max(0.32, Double(sp))
+        let x = 44 + CGFloat(i) * (cw + gap)
+        let r = knRect(x, cardTop, cw, cardH).integral
+
+        knUnifiedAlpha(ctx, alpha: CGFloat(a)) {
+            // Card surface
+            ctx.addPath(knRoundedPath(r, radius: 16))
+            ctx.setFillColor(g.isHeroLatest ? knRGBA(14, 42, 42, 0.94) : KNTheme.obsidianCard); ctx.fillPath()
+            if g.isHeroLatest {
+                knStrokeGradBorder(ctx, rect: r, radius: 16, grad: KNTheme.gradAurora, lw: 1.8)
+            } else {
+                knStrokeCard(ctx, rect: r, radius: 16, color: knRGBA(255,255,255,0.12))
+            }
+
+            // Top model name + price drop tag
+            knText(ctx, [KNSpan(g.name, font: "HelveticaNeue-LightItalic", size: 24, color: KNTheme.white)],
+                   x: x + cw * 0.5, y: cardTop + 18, align: .center)
+            knText(ctx, [KNSpan(g.priceTag, font: "PingFangSC-Semibold", size: 22,
+                                color: g.isHeroLatest ? KNTheme.mint : KNTheme.amber)],
+                   x: x + cw * 0.5, y: cardTop + 52, align: .center)
+
+            // Product photo box
+            let pr = knRect(x + 14, cardTop + 94, cw - 28, 206).integral
+            if let im = g.img {
+                ctx.saveGState()
+                ctx.addPath(knRoundedPath(pr, radius: 12)); ctx.clip()
+                knDrawCover(ctx, im, in: pr, zoom: 1.04)
+                ctx.restoreGState()
+                knStrokeCard(ctx, rect: pr, radius: 12, color: knRGBA(255,255,255,0.10))
+            } else {
+                ctx.addPath(knRoundedPath(pr, radius: 12))
+                ctx.setFillColor(KNTheme.charcoal); ctx.fillPath()
+            }
+
+            // Spec line
+            knText(ctx, [KNSpan(g.subSpec, font: "PingFangSC-Regular", size: 15,
+                                color: g.isHeroLatest ? KNTheme.white : KNTheme.silver)],
+                   x: x + cw * 0.5, y: cardTop + 314, align: .center)
+        }
+    }
+
+    // Bottom cost-down + performance-up stepped bar strip
+    let barY: CGFloat = 508
+    let br = knRect(44, barY, KN_W - 88, 64).integral
+    ctx.addPath(knRoundedPath(br, radius: 14))
+    ctx.setFillColor(knRGBA(16, 22, 32, 0.92)); ctx.fillPath()
+    knStrokeCard(ctx, rect: br, radius: 14, color: knRGBA(57, 255, 176, 0.28))
+
+    // Animated descending cost dots confined cleanly to left half (x=82..540) so zero overlap with right badge
+    let pts: [CGPoint] = (0..<n).map { i in
+        let px = 88.0 + CGFloat(i) * (440.0 / CGFloat(max(1, n - 1)))
+        let pyTop = barY + 18 + CGFloat(i) * 9.0
+        return CGPoint(x: px, y: knY(pyTop))
+    }
+    if pts.count >= 2 {
+        ctx.saveGState()
+        let path = CGMutablePath()
+        path.move(to: pts[0])
+        for pt in pts.dropFirst() { path.addLine(to: pt) }
+        ctx.addPath(path)
+        ctx.setStrokeColor(KNTheme.mint); ctx.setLineWidth(2.6); ctx.strokePath()
+        for pt in pts {
+            ctx.setFillColor(KNTheme.mint)
+            ctx.fillEllipse(in: CGRect(x: pt.x - 5, y: pt.y - 5, width: 10, height: 10))
+        }
+        ctx.restoreGState()
+    }
+    knText(ctx, [KNSpan(trendBadge, font: "PingFangSC-Semibold", size: 18, color: KNTheme.mint)],
+           x: KN_W - 64, y: barY + 20, align: .right)
+}
+
+// MARK: - L35: HardwareFourQuadrant (影智 #23 / #47 — 硬件四象限全包能力拆解)
+public struct KNHwSpecBlock {
+    public let title: String
+    public let accent: CGColor
+    public let bullets: [String]
+    public init(title: String, accent: CGColor, bullets: [String]) {
+        self.title = title; self.accent = accent; self.bullets = bullets
+    }
+}
+
+public func drawL35_HardwareFourQuadrant(_ ctx: CGContext, title: String, subtitle: String,
+                                         blocks: [KNHwSpecBlock], heroImg: CGImage,
+                                         deliveryStat: String, deliveryNote: String, p: CGFloat = 1.0) {
+    beginKNStage(ctx, subtleGlow: true)
+    let ep = knEaseOut(Double(p))
+
+    knUnifiedAlpha(ctx, alpha: ep) {
+        knAurora(ctx, [KNSpan(title, font: "PingFangSC-Semibold", size: 36, color: KNTheme.white)], x: 44, y: 24)
+        knText(ctx, [KNSpan(subtitle, font: "PingFangSC-Regular", size: 17, color: KNTheme.muted)], x: 44, y: 72)
+    }
+
+    // Left 2x2 spec quadrant grid (x=44..660, y=116..482)
+    let gx: CGFloat = 44, gy: CGFloat = 116
+    let gapX: CGFloat = 18, gapY: CGFloat = 16
+    let bw: CGFloat = 300, bh: CGFloat = 176
+    for i in 0..<min(4, blocks.count) {
+        let b = blocks[i]
+        let col = i % 2, row = i / 2
+        let sp = knEaseOut(knClamp01((Double(p) - Double(i) * 0.11) / 0.45))
+        let a = max(0.32, Double(sp))
+        let x = gx + CGFloat(col) * (bw + gapX)
+        let y = gy + CGFloat(row) * (bh + gapY)
+        let r = knRect(x, y, bw, bh).integral
+
+        knUnifiedAlpha(ctx, alpha: CGFloat(a)) {
+            ctx.addPath(knRoundedPath(r, radius: 14))
+            ctx.setFillColor(KNTheme.obsidianCard); ctx.fillPath()
+            knStrokeCard(ctx, rect: r, radius: 14, color: knRGBA(255,255,255,0.10))
+            // Top accent hairline
+            ctx.setFillColor(b.accent)
+            ctx.fill(knRect(x + 16, y + 14, 34, 3.5))
+            knText(ctx, [KNSpan(b.title, font: "PingFangSC-Semibold", size: 21, color: KNTheme.white)], x: x + 16, y: y + 26)
+            for (j, line) in b.bullets.prefix(3).enumerated() {
+                knText(ctx, [
+                    KNSpan("· ", font: "PingFangSC-Bold", size: 16, color: b.accent),
+                    KNSpan(line, font: "PingFangSC-Regular", size: 16, color: KNTheme.silver)
+                ], x: x + 16, y: y + 66 + CGFloat(j) * 30)
+            }
+        }
+    }
+
+    // Bottom left delivery highlight strip (y=498..574)
+    let dr = knRect(44, 498, 618, 74).integral
+    knUnifiedAlpha(ctx, alpha: ep) {
+        ctx.addPath(knRoundedPath(dr, radius: 14))
+        ctx.setFillColor(knRGBA(14, 38, 44, 0.90)); ctx.fillPath()
+        knStrokeCard(ctx, rect: dr, radius: 14, color: knRGBA(57, 255, 176, 0.34))
+        knAurora(ctx, [KNSpan(deliveryStat, font: "PingFangSC-Semibold", size: 28, color: KNTheme.white)], x: 66, y: 516)
+        knText(ctx, [KNSpan(deliveryNote, font: "PingFangSC-Regular", size: 17, color: KNTheme.silver)], x: 642, y: 523, align: .right)
+    }
+
+    // Right tall hardware portrait showcase (x=686..1036, y=104..574)
+    let hr = knRect(686, 104, 350, 468).integral
+    knUnifiedAlpha(ctx, alpha: ep) {
+        ctx.saveGState()
+        ctx.addPath(knRoundedPath(hr, radius: 20)); ctx.clip()
+        knDrawCover(ctx, heroImg, in: hr, zoom: knLerp(1.02, 1.08, p), focusY: 0.34)
+        // Subtle bottom vignette
+        let vg = CGGradient(colorsSpace: knCSRGB, colors: [knRGBA(0,0,0,0), knRGBA(0,0,0,0.72)] as CFArray, locations: [0.55, 1.0])!
+        ctx.drawLinearGradient(vg, start: CGPoint(x: hr.midX, y: hr.maxY), end: CGPoint(x: hr.midX, y: hr.minY), options: [])
+        ctx.restoreGState()
+        knStrokeGradBorder(ctx, rect: hr, radius: 20, grad: KNTheme.gradAurora, lw: 1.4)
+        knText(ctx, [KNSpan("ALL-IN-ONE HARDWARE", font: "HelveticaNeue-Bold", size: 13, color: KNTheme.mint, track: 2.0)],
+               x: hr.midX, y: 536, align: .center)
+    }
+}
+
+// MARK: - L36: PhoneUIAndDualPanel (产品分享 #10 / 洛可可 #12 — 手机/App 样机 + 右双栏系统能力)
+public struct KNDualPanelCol {
+    public let pillTitle: String
+    public let isFlamePill: Bool
+    public let items: [(String, String)]
+    public init(pillTitle: String, isFlamePill: Bool, items: [(String, String)]) {
+        self.pillTitle = pillTitle; self.isFlamePill = isFlamePill; self.items = items
+    }
+}
+
+public func drawL36_PhoneUIAndDualPanel(_ ctx: CGContext, title: String, subtitle: String,
+                                        screenImg: CGImage, phoneCaption: String,
+                                        leftCol: KNDualPanelCol, rightCol: KNDualPanelCol,
+                                        footerQuote: String, p: CGFloat = 1.0) {
+    beginKNStage(ctx, subtleGlow: true)
+    let ep = knEaseOut(Double(p))
+
+    knUnifiedAlpha(ctx, alpha: ep) {
+        knAurora(ctx, [KNSpan(title, font: "PingFangSC-Semibold", size: 36, color: KNTheme.white)], x: 44, y: 22)
+        knText(ctx, [KNSpan(subtitle, font: "PingFangSC-Regular", size: 17, color: KNTheme.muted)], x: 44, y: 70)
+    }
+
+    // Left sleek smartphone device frame (x=54..294, y=114..566)
+    let pr = knRect(54, 114, 234, 452).integral
+    knUnifiedAlpha(ctx, alpha: ep) {
+        // Soft cobalt aura behind phone
+        let pg = CGGradient(colorsSpace: knCSRGB, colors: [knRGBA(17, 137, 230, 0.24), knRGBA(0,0,0,0)] as CFArray, locations: [0.0, 1.0])!
+        ctx.drawRadialGradient(pg, startCenter: CGPoint(x: pr.midX, y: pr.midY), startRadius: 0,
+                               endCenter: CGPoint(x: pr.midX, y: pr.midY), endRadius: 210, options: [])
+
+        // Metallic bezel
+        ctx.addPath(knRoundedPath(pr, radius: 34))
+        ctx.setFillColor(knRGBA(22, 26, 36, 1.0)); ctx.fillPath()
+        knStrokeCard(ctx, rect: pr, radius: 34, color: knRGBA(160, 185, 220, 0.42), lw: 2.0)
+
+        // Inner screen
+        let sr = knRect(64, 124, 214, 432).integral
+        ctx.saveGState()
+        ctx.addPath(knRoundedPath(sr, radius: 26)); ctx.clip()
+        knDrawCover(ctx, screenImg, in: sr, zoom: 1.03, focusY: 0.45)
+        // Subtle dark UI overlay header + status bar & bottom pill so any photo reads like an active Agent App
+        let topGrad = CGGradient(colorsSpace: knCSRGB, colors: [knRGBA(6,10,16,0.88), knRGBA(6,10,16,0.0)] as CFArray, locations: [0.0, 1.0])!
+        ctx.drawLinearGradient(topGrad, start: CGPoint(x: sr.midX, y: sr.maxY), end: CGPoint(x: sr.midX, y: sr.maxY - 90), options: [])
+        let botGrad = CGGradient(colorsSpace: knCSRGB, colors: [knRGBA(6,10,16,0.0), knRGBA(6,10,16,0.92)] as CFArray, locations: [0.0, 1.0])!
+        ctx.drawLinearGradient(botGrad, start: CGPoint(x: sr.midX, y: sr.minY + 120), end: CGPoint(x: sr.midX, y: sr.minY), options: [])
+        ctx.restoreGState()
+
+        // Dynamic Island notch
+        let notch = knRect(136, 134, 70, 16).integral
+        ctx.addPath(knRoundedPath(notch, radius: 8)); ctx.setFillColor(KNTheme.black); ctx.fillPath()
+
+        knText(ctx, [KNSpan(phoneCaption, font: "PingFangSC-Semibold", size: 16, color: KNTheme.mint)],
+               x: pr.midX, y: 516, align: .center)
+    }
+
+    // Right dual capability panels (x=324..1036, y=116..498)
+    let cols = [leftCol, rightCol]
+    let colW: CGFloat = 344
+    let colGap: CGFloat = 24
+    for (ci, col) in cols.enumerated() {
+        let sp = knEaseOut(knClamp01((Double(p) - Double(ci) * 0.16) / 0.50))
+        let a = max(0.32, Double(sp))
+        let cx = 324 + CGFloat(ci) * (colW + colGap)
+        let box = knRect(cx, 116, colW, 382).integral
+
+        knUnifiedAlpha(ctx, alpha: CGFloat(a)) {
+            ctx.addPath(knRoundedPath(box, radius: 18))
+            ctx.setFillColor(KNTheme.obsidianCard); ctx.fillPath()
+            knStrokeCard(ctx, rect: box, radius: 18, color: knRGBA(255,255,255,0.11))
+
+            // Top gradient header pill
+            let hp = knRect(cx + 18, 134, colW - 36, 44).integral
+            knFillGrad(ctx, rect: hp, radius: 22, grad: col.isFlamePill ? KNTheme.gradFlameHoriz : KNTheme.gradAurora, angle: 0)
+            knCenteredInBox(ctx, [KNSpan(col.pillTitle, font: "PingFangSC-Semibold", size: 19, color: KNTheme.white)],
+                            box: hp, x: hp.midX, align: .center)
+
+            // 4 structured items
+            for (ri, it) in col.items.prefix(4).enumerated() {
+                let ry = 198 + CGFloat(ri) * 72
+                if ri > 0 {
+                    ctx.setFillColor(knRGBA(255,255,255,0.06))
+                    ctx.fill(knRect(cx + 22, ry - 8, colW - 44, 1.0))
+                }
+                knText(ctx, [KNSpan(it.0, font: "PingFangSC-Semibold", size: 18, color: col.isFlamePill ? KNTheme.amber : KNTheme.mint)],
+                       x: cx + 22, y: ry)
+                knText(ctx, [KNSpan(it.1, font: "PingFangSC-Regular", size: 15, color: KNTheme.silver)],
+                       x: cx + 22, y: ry + 26)
+            }
+        }
+    }
+
+    // Bottom takeaway line
+    knUnifiedAlpha(ctx, alpha: ep) {
+        knText(ctx, [KNSpan(footerQuote, font: "PingFangSC-Semibold", size: 20, color: KNTheme.white)],
+               x: 324, y: 528)
+    }
+}
+
+// MARK: - L37: BrainThreeOrbToForms (洛可可 #14 / 影智 #56 — 三色大脑圆球 → 四形态分叉映射)
+public struct KNBrainOrb {
+    public let title: String
+    public let role: String
+    public let sub: String
+    public let colorTop: CGColor
+    public let colorBot: CGColor
+    public init(title: String, role: String, sub: String, colorTop: CGColor, colorBot: CGColor) {
+        self.title = title; self.role = role; self.sub = sub; self.colorTop = colorTop; self.colorBot = colorBot
+    }
+}
+
+public func drawL37_BrainThreeOrbToForms(_ ctx: CGContext, title: String, subtitle: String,
+                                         orbs: [KNBrainOrb], targetForms: [(String, String)],
+                                         footer: String, p: CGFloat = 1.0) {
+    beginKNStage(ctx, subtleGlow: true)
+    let ep = knEaseOut(Double(p))
+    knUnifiedAlpha(ctx, alpha: ep) {
+        knAurora(ctx, [KNSpan(title, font: "PingFangSC-Semibold", size: 36, color: KNTheme.white)], x: 44, y: 24)
+        knText(ctx, [KNSpan(subtitle, font: "PingFangSC-Regular", size: 17, color: KNTheme.muted)], x: 44, y: 72)
+    }
+
+    // Left 3 horizontal glowing orbs connected by arrows (x=130, 326, 522; cy=312)
+    let cxs: [CGFloat] = [132, 326, 520]
+    let cyTop: CGFloat = 312
+    let dia: CGFloat = 148
+
+    for i in 0..<min(3, orbs.count) {
+        let o = orbs[i]
+        let sp = knEaseBackOut(knClamp01((Double(p) - Double(i) * 0.14) / 0.48))
+        let a = max(0.32, knClamp01(Double(sp)))
+        let cx = cxs[i]
+        let r = CGRect(x: cx - dia * 0.5, y: knY(cyTop + dia * 0.5), width: dia, height: dia).integral
+
+        knUnifiedAlpha(ctx, alpha: CGFloat(a)) {
+            let halo = CGGradient(colorsSpace: knCSRGB, colors: [o.colorTop.copy(alpha: 0.25)!, knRGBA(0,0,0,0)] as CFArray, locations: [0.0, 1.0])!
+            ctx.drawRadialGradient(halo, startCenter: CGPoint(x: cx, y: knY(cyTop)), startRadius: 0,
+                                   endCenter: CGPoint(x: cx, y: knY(cyTop)), endRadius: dia * 0.80, options: [])
+            ctx.saveGState()
+            ctx.addEllipse(in: r); ctx.clip()
+            let g = CGGradient(colorsSpace: knCSRGB, colors: [o.colorTop, o.colorBot] as CFArray, locations: [0.0, 1.0])!
+            ctx.drawLinearGradient(g, start: CGPoint(x: r.minX, y: r.maxY), end: CGPoint(x: r.maxX, y: r.minY), options: [])
+            ctx.restoreGState()
+
+            knText(ctx, [KNSpan(o.title, font: "PingFangSC-Semibold", size: 28, color: KNTheme.white)], x: cx, y: cyTop - 32, align: .center)
+            knText(ctx, [KNSpan(o.role, font: "PingFangSC-Medium", size: 17, color: knRGBA(255,255,255,0.92))], x: cx, y: cyTop + 4, align: .center)
+            knText(ctx, [KNSpan(o.sub, font: "PingFangSC-Regular", size: 15, color: KNTheme.silver)], x: cx, y: cyTop + 96, align: .center)
+        }
+
+        if i < 2 {
+            let ax1 = cx + dia * 0.5 + 8
+            let ax2 = cxs[i + 1] - dia * 0.5 - 8
+            ctx.setStrokeColor(knRGBA(255,255,255,0.45 * ep)); ctx.setLineWidth(2.2)
+            ctx.move(to: CGPoint(x: ax1, y: knY(cyTop))); ctx.addLine(to: CGPoint(x: ax2, y: knY(cyTop))); ctx.strokePath()
+            ctx.move(to: CGPoint(x: ax2 - 7, y: knY(cyTop - 6))); ctx.addLine(to: CGPoint(x: ax2, y: knY(cyTop))); ctx.addLine(to: CGPoint(x: ax2 - 7, y: knY(cyTop + 6))); ctx.strokePath()
+        }
+    }
+
+    // Fan-out smooth bezier branches from Orb 3 right edge (x=602) -> 4 target form cards (x=686..1036)
+    let m = min(4, targetForms.count)
+    let startY: CGFloat = 152, rowH: CGFloat = 78, rowGap: CGFloat = 16
+    for j in 0..<m {
+        let tf = targetForms[j]
+        let ry = startY + CGFloat(j) * (rowH + rowGap)
+        let midY = ry + rowH * 0.5
+        let sp = knEaseOut(knClamp01((Double(p) - 0.30 - Double(j) * 0.08) / 0.42))
+        let a = max(0.32, Double(sp))
+
+        knUnifiedAlpha(ctx, alpha: CGFloat(a)) {
+            let path = CGMutablePath()
+            path.move(to: CGPoint(x: 604, y: knY(cyTop)))
+            path.addCurve(to: CGPoint(x: 682, y: knY(midY)),
+                          control1: CGPoint(x: 646, y: knY(cyTop)),
+                          control2: CGPoint(x: 642, y: knY(midY)))
+            ctx.addPath(path)
+            ctx.setStrokeColor(knRGBA(57, 255, 176, 0.55)); ctx.setLineWidth(2.0); ctx.strokePath()
+
+            let card = knRect(686, ry, 350, rowH).integral
+            ctx.addPath(knRoundedPath(card, radius: 14))
+            ctx.setFillColor(j == 2 ? knRGBA(14, 46, 44, 0.94) : KNTheme.obsidianCard); ctx.fillPath()
+            knStrokeCard(ctx, rect: card, radius: 14, color: j == 2 ? KNTheme.mint : knRGBA(255,255,255,0.14), lw: j == 2 ? 1.6 : 1.1)
+            ctx.setFillColor(j == 2 ? KNTheme.mint : KNTheme.cobalt)
+            ctx.fill(knRect(686, ry + 16, 4, rowH - 32))
+            knText(ctx, [KNSpan(tf.0, font: "PingFangSC-Semibold", size: 22, color: KNTheme.white)], x: 708, y: ry + 14)
+            knText(ctx, [KNSpan(tf.1, font: "PingFangSC-Regular", size: 15, color: KNTheme.silver)], x: 708, y: ry + 46)
+        }
+    }
+
+    knUnifiedAlpha(ctx, alpha: ep) {
+        knText(ctx, [KNSpan(footer, font: "PingFangSC-Medium", size: 18, color: KNTheme.muted)], x: 44, y: 554)
+    }
+}
+
+// MARK: - L38: PastVsNowCleanSplit (洛可可 #21 — 过去 vs 现在极简光束无框对照)
+public func drawL38_PastVsNowCleanSplit(_ ctx: CGContext, title: String, subtitle: String,
+                                        leftHeading: String, leftPoints: [String],
+                                        rightHeading: String, rightPoints: [String],
+                                        conclusion: String, p: CGFloat = 1.0) {
+    beginKNStage(ctx, subtleGlow: false)
+    let ep = knEaseOut(Double(p))
+
+    knUnifiedAlpha(ctx, alpha: ep) {
+        knAurora(ctx, [KNSpan(title, font: "PingFangSC-Semibold", size: 42, color: KNTheme.white)],
+                 x: KN_W * 0.5, y: 42, align: .center)
+        knText(ctx, [KNSpan(subtitle, font: "PingFangSC-Ultralight", size: 28, color: KNTheme.silver, track: 2.0)],
+               x: KN_W * 0.5, y: 102, align: .center)
+    }
+
+    // Crisp horizontal aurora hairline divider + glowing center node
+    let lineW = (KN_W - 140) * ep
+    let lx = (KN_W - lineW) * 0.5
+    knFillGrad(ctx, rect: knRect(lx, 166, max(2, lineW), 2.0), radius: 1, grad: KNTheme.gradAurora, angle: 0)
+
+    // Vertical faint center separator (frameless!)
+    ctx.setFillColor(knRGBA(255,255,255,0.12 * ep))
+    ctx.fill(knRect(KN_W * 0.5, 204, 1.5, 246))
+
+    // Left column: Past (muted slate/silver)
+    let spL = knEaseOut(knClamp01((Double(p) - 0.10) / 0.45))
+    knUnifiedAlpha(ctx, alpha: CGFloat(max(0.32, Double(spL)))) {
+        knText(ctx, [KNSpan(leftHeading, font: "PingFangSC-Ultralight", size: 36, color: KNTheme.muted)],
+               x: 112, y: 204)
+        for (i, pt) in leftPoints.prefix(4).enumerated() {
+            knText(ctx, [
+                KNSpan("—  ", font: "PingFangSC-Regular", size: 22, color: KNTheme.dim),
+                KNSpan(pt, font: "PingFangSC-Regular", size: 23, color: KNTheme.silver)
+            ], x: 112, y: 274 + CGFloat(i) * 48)
+        }
+    }
+
+    // Right column: Now (luminous Aurora Mint + bright white)
+    let spR = knEaseOut(knClamp01((Double(p) - 0.24) / 0.45))
+    knUnifiedAlpha(ctx, alpha: CGFloat(max(0.32, Double(spR)))) {
+        knAurora(ctx, [KNSpan(rightHeading, font: "PingFangSC-Semibold", size: 36, color: KNTheme.white)],
+                 x: 594, y: 204)
+        for (i, pt) in rightPoints.prefix(4).enumerated() {
+            knText(ctx, [
+                KNSpan("▸  ", font: "PingFangSC-Semibold", size: 22, color: KNTheme.mint),
+                KNSpan(pt, font: "PingFangSC-Medium", size: 23, color: KNTheme.white)
+            ], x: 594, y: 274 + CGFloat(i) * 48)
+        }
+    }
+
+    // Bottom centered single-line thesis
+    let spB = knEaseOut(knClamp01((Double(p) - 0.42) / 0.42))
+    knUnifiedAlpha(ctx, alpha: CGFloat(max(0.25, Double(spB)))) {
+        let cr = knRect(120, 496, KN_W - 240, 56).integral
+        ctx.addPath(knRoundedPath(cr, radius: 28))
+        ctx.setFillColor(knRGBA(14, 34, 42, 0.85)); ctx.fillPath()
+        knStrokeCard(ctx, rect: cr, radius: 28, color: knRGBA(57, 255, 176, 0.35), lw: 1.2)
+        knCenteredInBox(ctx, [KNSpan(conclusion, font: "PingFangSC-Semibold", size: 20, color: KNTheme.white)],
+                        box: cr, x: KN_W * 0.5, align: .center)
+    }
+}
+
+// MARK: - L39: LeftPhotoRightFeatureList (影智 #15 / #21 — 左大图实证 + 右四条微光图标精讲)
+public struct KNFeatureRow {
+    public let icon: KNIcon
+    public let title: String
+    public let desc: String
+    public let accent: CGColor
+    public init(icon: KNIcon, title: String, desc: String, accent: CGColor) {
+        self.icon = icon; self.title = title; self.desc = desc; self.accent = accent
+    }
+}
+
+public func drawL39_LeftPhotoRightFeatureList(_ ctx: CGContext, title: String, subtitle: String,
+                                              proofImg: CGImage, proofBadge: String,
+                                              rows: [KNFeatureRow], activeIndex: Int = 0, p: CGFloat = 1.0) {
+    beginKNStage(ctx, subtleGlow: true)
+    let ep = knEaseOut(Double(p))
+
+    knUnifiedAlpha(ctx, alpha: ep) {
+        knAurora(ctx, [KNSpan(title, font: "PingFangSC-Semibold", size: 36, color: KNTheme.white)], x: 44, y: 22)
+        knText(ctx, [KNSpan(subtitle, font: "PingFangSC-Regular", size: 17, color: KNTheme.muted)], x: 44, y: 70)
+    }
+
+    // Left large evidence photo card (x=44..486, y=114..568)
+    let pr = knRect(44, 114, 442, 454).integral
+    knUnifiedAlpha(ctx, alpha: ep) {
+        ctx.saveGState()
+        ctx.addPath(knRoundedPath(pr, radius: 20)); ctx.clip()
+        knDrawCover(ctx, proofImg, in: pr, zoom: knLerp(1.02, 1.08, p), focusY: 0.45)
+        let vg = CGGradient(colorsSpace: knCSRGB, colors: [knRGBA(0,0,0,0), knRGBA(0,0,0,0.78)] as CFArray, locations: [0.58, 1.0])!
+        ctx.drawLinearGradient(vg, start: CGPoint(x: pr.midX, y: pr.maxY), end: CGPoint(x: pr.midX, y: pr.minY), options: [])
+        ctx.restoreGState()
+        knStrokeCard(ctx, rect: pr, radius: 20, color: knRGBA(255,255,255,0.16), lw: 1.4)
+
+        // Top-left live/evidence pill
+        let bp = knRect(62, 132, 196, 36).integral
+        ctx.addPath(knRoundedPath(bp, radius: 18))
+        ctx.setFillColor(knRGBA(8, 12, 18, 0.84)); ctx.fillPath()
+        knStrokeCard(ctx, rect: bp, radius: 18, color: knRGBA(57, 255, 176, 0.48), lw: 1.2)
+        knCenteredInBox(ctx, [KNSpan("●  " + proofBadge, font: "PingFangSC-Semibold", size: 15, color: KNTheme.mint)],
+                        box: bp, x: bp.midX, align: .center)
+    }
+
+    // Right 4 stacked feature rows (x=514..1036, y=114..568)
+    let n = min(4, rows.count)
+    let gap: CGFloat = 14
+    let rh = (454 - gap * CGFloat(n - 1)) / CGFloat(n)
+    for i in 0..<n {
+        let row = rows[i]
+        let isAct = (i == activeIndex)
+        let sp = knEaseOut(knClamp01((Double(p) - Double(i) * 0.11) / 0.44))
+        let a = max(0.32, Double(sp))
+        let ry = 114 + CGFloat(i) * (rh + gap)
+        let rr = knRect(514, ry, 522, rh).integral
+
+        knUnifiedAlpha(ctx, alpha: CGFloat(a)) {
+            if isAct {
+                knFillGrad(ctx, rect: rr, radius: 16, grad: KNTheme.gradEmeraldGlow, angle: 0)
+                knStrokeGradBorder(ctx, rect: rr, radius: 16, grad: KNTheme.gradAurora, lw: 1.6)
+            } else {
+                ctx.addPath(knRoundedPath(rr, radius: 16))
+                ctx.setFillColor(KNTheme.obsidianCard); ctx.fillPath()
+                knStrokeCard(ctx, rect: rr, radius: 16, color: knRGBA(255,255,255,0.10))
+            }
+            // Left icon badge circle
+            let icr = knRect(534, ry + (rh - 52) * 0.5, 52, 52).integral
+            ctx.addEllipse(in: icr)
+            ctx.setFillColor(row.accent.copy(alpha: isAct ? 0.24 : 0.14)!); ctx.fillPath()
+            drawKNIcon(ctx, kind: row.icon, cx: icr.midX, cyTop: ry + rh * 0.5, size: 26, color: row.accent, lw: 2.2)
+
+            knText(ctx, [KNSpan(row.title, font: "PingFangSC-Semibold", size: 21, color: KNTheme.white)],
+                   x: 604, y: ry + 18)
+            knText(ctx, [KNSpan(row.desc, font: "PingFangSC-Regular", size: 16, color: isAct ? KNTheme.white : KNTheme.silver)],
+                   x: 604, y: ry + 50)
+        }
+    }
+}
+
+// MARK: - L40: PartnerShowcaseRow (影智 #38 / #44 / #51 — 多列带眉标基地/生态/合作品牌卡片墙)
+public struct KNPartnerCard {
+    public let badge: String
+    public let title: String
+    public let stat: String
+    public let img: CGImage
+    public let isHighlight: Bool
+    public init(badge: String, title: String, stat: String, img: CGImage, isHighlight: Bool = false) {
+        self.badge = badge; self.title = title; self.stat = stat; self.img = img; self.isHighlight = isHighlight
+    }
+}
+
+public func drawL40_PartnerShowcaseRow(_ ctx: CGContext, title: String, subtitle: String,
+                                       cards: [KNPartnerCard], footerNote: String, p: CGFloat = 1.0) {
+    beginKNStage(ctx, subtleGlow: true)
+    let ep = knEaseOut(Double(p))
+    knUnifiedAlpha(ctx, alpha: ep) {
+        knAurora(ctx, [KNSpan(title, font: "PingFangSC-Semibold", size: 38, color: KNTheme.white)], x: 44, y: 22)
+        knText(ctx, [KNSpan(subtitle, font: "PingFangSC-Regular", size: 17, color: KNTheme.muted)], x: 44, y: 72)
+    }
+
+    let n = min(4, cards.count)
+    let gap: CGFloat = 18
+    let cw = (KN_W - 88 - gap * CGFloat(n - 1)) / CGFloat(n)
+    let cy: CGFloat = 118, ch: CGFloat = 412
+
+    for i in 0..<n {
+        let c = cards[i]
+        let sp = knEaseOut(knClamp01((Double(p) - Double(i) * 0.12) / 0.46))
+        let a = max(0.32, Double(sp))
+        let x = 44 + CGFloat(i) * (cw + gap)
+        let r = knRect(x, cy, cw, ch).integral
+
+        knUnifiedAlpha(ctx, alpha: CGFloat(a)) {
+            ctx.addPath(knRoundedPath(r, radius: 16))
+            ctx.setFillColor(KNTheme.charcoal); ctx.fillPath()
+            knStrokeCard(ctx, rect: r, radius: 16, color: c.isHighlight ? KNTheme.mint : knRGBA(255,255,255,0.12), lw: c.isHighlight ? 1.6 : 1.1)
+
+            // Top colored header band
+            let hr = knRect(x, cy, cw, 54).integral
+            ctx.saveGState()
+            ctx.addPath(knRoundedPath(r, radius: 16)); ctx.clip()
+            knFillGrad(ctx, rect: hr, radius: 0, grad: c.isHighlight ? KNTheme.gradAurora : KNTheme.gradPillBlue, angle: 0)
+            ctx.restoreGState()
+            knCenteredInBox(ctx, [KNSpan(c.badge, font: "PingFangSC-Semibold", size: 18, color: c.isHighlight ? KNTheme.inkDark : KNTheme.white)],
+                            box: hr, x: hr.midX, align: .center)
+
+            // Middle real photo
+            let pr = knRect(x + 10, cy + 64, cw - 20, 232).integral
+            ctx.saveGState()
+            ctx.addPath(knRoundedPath(pr, radius: 10)); ctx.clip()
+            knDrawCover(ctx, c.img, in: pr, zoom: knLerp(1.02, 1.07, p), focusY: 0.45)
+            ctx.restoreGState()
+
+            // Bottom title & key metric
+            knText(ctx, [KNSpan(c.title, font: "PingFangSC-Semibold", size: 21, color: KNTheme.white)],
+                   x: x + 16, y: cy + 312)
+            knText(ctx, [KNSpan(c.stat, font: "PingFangSC-Medium", size: 16, color: c.isHighlight ? KNTheme.mint : KNTheme.silver)],
+                   x: x + 16, y: cy + 350)
+        }
+    }
+
+    knUnifiedAlpha(ctx, alpha: ep) {
+        knText(ctx, [KNSpan(footerNote, font: "PingFangSC-Regular", size: 17, color: KNTheme.muted)], x: 44, y: 554)
+    }
+}
+
+// MARK: - L41: SixStepNumberedGrid (影智 #05 / 产品分享 #16 — 6 步编号递进工作流网格)
+public struct KNSixStepItem {
+    public let num: String
+    public let title: String
+    public let sub1: String
+    public let sub2: String
+    public init(num: String, title: String, sub1: String, sub2: String) {
+        self.num = num; self.title = title; self.sub1 = sub1; self.sub2 = sub2
+    }
+}
+
+public func drawL41_SixStepNumberedGrid(_ ctx: CGContext, title: String, subtitle: String,
+                                        steps: [KNSixStepItem], highlightIndices: Set<Int> = [2, 5],
+                                        footerRule: String, p: CGFloat = 1.0) {
+    beginKNStage(ctx, subtleGlow: true)
+    let ep = knEaseOut(Double(p))
+    knUnifiedAlpha(ctx, alpha: ep) {
+        knAurora(ctx, [KNSpan(title, font: "PingFangSC-Semibold", size: 36, color: KNTheme.white)], x: 44, y: 22)
+        knText(ctx, [KNSpan(subtitle, font: "PingFangSC-Regular", size: 17, color: KNTheme.muted)], x: 44, y: 70)
+    }
+
+    // 3x2 ultra-readable mobile-friendly numbered workflow grid (x=44..1036, y=114..518)
+    let cols = 3
+    let gapX: CGFloat = 18, gapY: CGFloat = 18
+    let cw = (KN_W - 88 - gapX * 2) / 3.0
+    let ch: CGFloat = 192
+
+    for i in 0..<min(6, steps.count) {
+        let st = steps[i]
+        let c = i % cols, rIdx = i / cols
+        let isHi = highlightIndices.contains(i)
+        let sp = knEaseOut(knClamp01((Double(p) - Double(i) * 0.08) / 0.42))
+        let a = max(0.32, Double(sp))
+        let x = 44 + CGFloat(c) * (cw + gapX)
+        let y = 114 + CGFloat(rIdx) * (ch + gapY)
+        let r = knRect(x, y, cw, ch).integral
+
+        knUnifiedAlpha(ctx, alpha: CGFloat(a)) {
+            if isHi {
+                knFillGrad(ctx, rect: r, radius: 16, grad: KNTheme.gradEmeraldGlow, angle: 135)
+                knStrokeGradBorder(ctx, rect: r, radius: 16, grad: KNTheme.gradAurora, lw: 1.6)
+            } else {
+                ctx.addPath(knRoundedPath(r, radius: 16))
+                ctx.setFillColor(KNTheme.obsidianCard); ctx.fillPath()
+                knStrokeCard(ctx, rect: r, radius: 16, color: knRGBA(255,255,255,0.11))
+            }
+
+            // Number pill + title row
+            let nr = knRect(x + 18, y + 18, 44, 30).integral
+            ctx.addPath(knRoundedPath(nr, radius: 8))
+            ctx.setFillColor(isHi ? KNTheme.mint : knRGBA(17, 137, 230, 0.25)); ctx.fillPath()
+            knCenteredInBox(ctx, [KNSpan(st.num, font: "HelveticaNeue-Bold", size: 16, color: isHi ? KNTheme.inkDark : KNTheme.cyan)],
+                            box: nr, x: nr.midX, align: .center)
+
+            knText(ctx, [KNSpan(st.title, font: "PingFangSC-Semibold", size: 24, color: KNTheme.white)],
+                   x: x + 74, y: y + 16)
+
+            // Hairline divider
+            ctx.setFillColor(knRGBA(255,255,255,0.08))
+            ctx.fill(knRect(x + 18, y + 64, cw - 36, 1.0))
+
+            knText(ctx, [KNSpan("· " + st.sub1, font: "PingFangSC-Medium", size: 17, color: isHi ? KNTheme.white : KNTheme.silver)],
+                   x: x + 18, y: y + 84)
+            knText(ctx, [KNSpan("· " + st.sub2, font: "PingFangSC-Regular", size: 16, color: KNTheme.muted)],
+                   x: x + 18, y: y + 122)
+
+            // Flow connector arrow to next step in same row
+            if c < 2 {
+                let ax = x + cw + 4
+                let ay = knY(y + ch * 0.5)
+                knText(ctx, [KNSpan("→", font: "HelveticaNeue-Medium", size: 18, color: knRGBA(57, 255, 176, 0.55))],
+                       x: ax + 5, y: y + ch * 0.5 - 12, align: .center)
+                _ = ay
+            }
+        }
+    }
+
+    // Bottom crisp rule summary
+    knUnifiedAlpha(ctx, alpha: ep) {
+        knText(ctx, [KNSpan(footerRule, font: "PingFangSC-Semibold", size: 19, color: KNTheme.mint)],
+               x: KN_W * 0.5, y: 544, align: .center)
+    }
+}
+
+// MARK: - L42: MinimalEquationQuote (产品分享 #48 / #50 / #53 — 认知不等式/对仗双行金句 + 逻辑要点)
+public func drawL42_MinimalEquationQuote(_ ctx: CGContext, eyebrow: String,
+                                         leftTerm: String, operatorSym: String, rightTerm: String,
+                                         subPunchline: String, bullets: [String], p: CGFloat = 1.0) {
+    beginKNStage(ctx, subtleGlow: false)
+    let ep = knEaseOut(Double(p))
+
+    // Ultra-subtle ambient center glow
+    let g = CGGradient(colorsSpace: knCSRGB,
+                       colors: [knRGBA(57, 255, 176, 0.11 * ep), knRGBA(17, 137, 230, 0.06 * ep), knRGBA(0,0,0,0)] as CFArray,
+                       locations: [0.0, 0.5, 1.0])!
+    ctx.drawRadialGradient(g, startCenter: CGPoint(x: KN_W * 0.5, y: knY(220)), startRadius: 0,
+                           endCenter: CGPoint(x: KN_W * 0.5, y: knY(220)), endRadius: 420, options: [])
+
+    knUnifiedAlpha(ctx, alpha: ep) {
+        knText(ctx, [KNSpan(eyebrow, font: "PingFangSC-Ultralight", size: 24, color: KNTheme.muted, track: 2.5)],
+               x: KN_W * 0.5, y: 66, align: .center)
+    }
+
+    // Giant centered equation / contrast thesis (A ≠ B or dual-line contrast)
+    let spEq = knEaseBackOut(knClamp01((Double(p) - 0.10) / 0.48))
+    knUnifiedAlpha(ctx, alpha: CGFloat(max(0.32, knClamp01(Double(spEq))))) {
+        let spans = [
+            KNSpan(leftTerm + "  ", font: "PingFangSC-Ultralight", size: 70, color: KNTheme.silver),
+            KNSpan(operatorSym, font: "HelveticaNeue-Bold", size: 74, color: KNTheme.coral),
+            KNSpan("  " + rightTerm, font: "PingFangSC-Semibold", size: 70, color: KNTheme.white)
+        ]
+        knText(ctx, spans, x: KN_W * 0.5, y: 146, align: .center)
+
+        knAurora(ctx, [KNSpan(subPunchline, font: "PingFangSC-Semibold", size: 32, color: KNTheme.white, track: 1.5)],
+                 x: KN_W * 0.5, y: 254, align: .center)
+    }
+
+    // Crisp hairline divider
+    let lw = (KN_W - 220) * ep
+    knFillGrad(ctx, rect: knRect((KN_W - lw) * 0.5, 326, max(2, lw), 1.8), radius: 1, grad: KNTheme.gradAurora, angle: 0)
+
+    // 3 frameless concise logic bullets below
+    for (i, b) in bullets.prefix(3).enumerated() {
+        let sp = knEaseOut(knClamp01((Double(p) - 0.28 - Double(i) * 0.12) / 0.42))
+        knUnifiedAlpha(ctx, alpha: CGFloat(max(0.28, Double(sp)))) {
+            knText(ctx, [
+                KNSpan("0\(i + 1)  ", font: "HelveticaNeue-LightItalic", size: 22, color: KNTheme.mint),
+                KNSpan(b, font: "PingFangSC-Regular", size: 22, color: KNTheme.silver)
+            ], x: 146, y: 364 + CGFloat(i) * 58)
+        }
+    }
+}
